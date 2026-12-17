@@ -1,0 +1,12 @@
+.env*
+!.env.example
+.venv/
+.cache/
+node_modules/
+dist/
+*.db*
+__pycache__/
+.pytest_cache/
+results/
+*.log
+*.gguf

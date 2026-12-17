@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "hot": 75,
+  "warm": 45,
+  "clarity": 30,
+  "budget": 20,
+  "timeline": 20,
+  "authority": 15,
+  "engagement": 15,
+  "min_confidence": 0.65
+}

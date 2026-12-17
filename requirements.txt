@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+pydantic>=2
+python-dotenv
+sqlalchemy>=2
+alembic
+psycopg[binary]
+groq
+google-genai
+ollama
+pytest
+httpx
+pandas
+scikit-learn
+ruff
+nodejs-wheel>=22
+playwright
