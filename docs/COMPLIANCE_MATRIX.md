@@ -49,7 +49,21 @@ Local means exercised in the synthetic environment. Stub means the external boun
 |4 Score policy|docs/scoring_rubric.md, rubric.json|test_routes|Local|
 |5 Prompts and schema|docs/prompt_pack|test_model, test_sdk_contracts|Live comparison pending|
 |6 Evaluation dataset, harness and report|cases.json, evaluate.py, docs/evaluation_report.md|36 events per pass|Offline measured|
-|7 Reliability, testing and reflection|docs/testing/README.md, docs/reflection.md|23 tests and Chrome smoke|Manual acceptance pending|
+|7 Reliability, testing and reflection|docs/testing/README.md, docs/reflection.md|38 tests and Chrome smoke|Manual acceptance pending|
 |8 Demo, walkthrough and disclosure|docs/demo.md, README.md|Timed script and four browser examples|Presentation and owner sign-off pending|
 
-No recorded video, live social integration, remote database, deployment or real meeting is claimed.
+[Four-minute silent, captioned video](Prewise-demo.mp4) verified at 240 seconds. No live social integration, remote database, deployment or real meeting is claimed.
+
+## Current submission checklist
+|Required artifact|Location and evidence|Status|
+|---|---|---|
+|Public GitHub repository|Local commit history preserved|Requires external approval|
+|Workflow diagram|architecture/workflow.html and architecture/schema.html, verified Archify outputs|Implemented and tested|
+|Prompt pack|prompt_pack/v1.txt, v2.txt and schema.json|Implemented but not live-tested on hosted providers|
+|Scoring rubric|scoring_rubric.md and rubric.json|Implemented and tested|
+|Evaluation report|testing/verified/report.md, v1.json, v2.json|Implemented and tested offline|
+|Mini PRD|mini_prd.md|Written|
+|3–5 minute demo|Prewise-demo.mp4, 2400 frames at 10 fps|Implemented and tested|
+|Reflection|reflection.md|Written|
+
+CRM field translation and isolation are covered by test_crm_mapping and test_simulator_isolation. Profile selection and safety checks use test_profile_guard and test_error_class. test_history_and_attack verifies C24. Database integration remains blocked pending project visibility. See [handover](FINAL_COMPLETION_REPORT.md).

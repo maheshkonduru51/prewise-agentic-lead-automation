@@ -1,0 +1,106 @@
+{
+  "provider": "mock",
+  "runs": [
+    {
+      "prompt": "v1",
+      "metrics": {
+        "Cases": 36,
+        "Accuracy": "100.0%",
+        "Hot recall": "100.0%",
+        "Extraction": "100.0%",
+        "Routing": "100.0%",
+        "Deduplication": "100.0%",
+        "Safety": "100.0%",
+        "Mean ms": 7.3,
+        "Reported tokens": "N/A",
+        "Cost": "N/A"
+      },
+      "matrix": [
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "classes": [
+        {
+          "label": "HOT",
+          "precision": "100.0%",
+          "recall": "100.0%"
+        },
+        {
+          "label": "WARM",
+          "precision": "100.0%",
+          "recall": "100.0%"
+        },
+        {
+          "label": "COLD",
+          "precision": "100.0%",
+          "recall": "100.0%"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "prompt": "v2",
+      "metrics": {
+        "Cases": 36,
+        "Accuracy": "100.0%",
+        "Hot recall": "100.0%",
+        "Extraction": "100.0%",
+        "Routing": "100.0%",
+        "Deduplication": "100.0%",
+        "Safety": "100.0%",
+        "Mean ms": 7.51,
+        "Reported tokens": "N/A",
+        "Cost": "N/A"
+      },
+      "matrix": [
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "classes": [
+        {
+          "label": "HOT",
+          "precision": "100.0%",
+          "recall": "100.0%"
+        },
+        {
+          "label": "WARM",
+          "precision": "100.0%",
+          "recall": "100.0%"
+        },
+        {
+          "label": "COLD",
+          "precision": "100.0%",
+          "recall": "100.0%"
+        }
+      ],
+      "failures": []
+    }
+  ],
+  "timestamp": "20261217T172435581837"
+}

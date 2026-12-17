@@ -2,6 +2,8 @@
 
 A local sales operations application for handling Instagram-style messages and website enquiries. A reviewer can trace a decision from the original event to qualification, scoring, simulated outreach or human handover. Use only synthetic contacts. No delivery or calendar integration is active.
 
+[Current verification report](docs/FINAL_COMPLETION_REPORT.md) · [API guide](docs/API.md) · [Four-minute captioned demonstration](docs/Prewise-demo.mp4) · [Updated database diagram](docs/architecture/schema.html)
+
 ## Run on this Windows workspace
 
 For the fastest walkthrough run `.\.venv\Scripts\python.exe preview.py` from this prepared workspace and open [Prewise](http://127.0.0.1:8010). The preview forces mock mode and local SQLite, applies migrations and serves the existing production build. Rebuild after frontend changes. Stop the preview before using a separate backend on the same database.
@@ -32,7 +34,7 @@ uv venv --python 3.12
 uv pip install -r requirements.lock
 $env:Path="$PWD\.venv\Scripts;$env:Path"
 npm --prefix web ci
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+python settings.py
 ```
 
 Default storage is prewise.db. Alembic creates tables and indexes. Use the [configuration guide](docs/configuration.md) for the Supabase PostgreSQL URL, SSL, provider profiles, demo slots and optional integration boundaries. Restart the API after changing configuration.
@@ -60,12 +62,12 @@ The browser test needs installed Chrome and the production build. It creates a d
 
 ## Design and delivery
 
-Open the standalone [system](docs/architecture/system.html), [workflow](docs/architecture/workflow.html), [provider](docs/architecture/providers.html), [schema](docs/architecture/entities.html) and [recovery](docs/architecture/recovery.html) diagrams locally. Each has an Archify JSON input and Mermaid source. See the [export brief](docs/architecture/brief.md).
+Open the standalone [system](docs/architecture/system.html), [workflow](docs/architecture/workflow.html), [provider](docs/architecture/providers.html), [original schema](docs/architecture/entities.html) and [recovery](docs/architecture/recovery.html) diagrams locally. Each has an Archify JSON input and Mermaid source. See the [export brief](docs/architecture/brief.md).
 
 Read the [mini PRD](docs/mini_prd.md), [prompt pack](docs/prompt_pack/README.md), [technical reflection](docs/reflection.md), [evidence matrix](docs/COMPLIANCE_MATRIX.md), [demo and walkthrough](docs/demo.md) and [phase log](PLAN.md). For local inspection run `git status -sb`, `git log --oneline` and `git show --stat HEAD`. No push or deployment is authorized.
 
 ## Limits and disclosure
 
-SQLite, rule simulation and synthetic browser flows were tested locally. Supabase, hosted models, real channels, Ollama inference and production deployment remain unverified. This evaluation build has a process-local rate limiter, broad snapshot reads, keyword safety rules and no authentication. Never submit real customer data. Review the deployment prerequisites before any external access.
+SQLite, rule simulation and synthetic browser flows were tested locally. Supabase, hosted models, real channels and production deployment remain unverified. See the latest verification report for Ollama evidence. This evaluation build has a process-local rate limiter, broad snapshot reads, keyword safety rules and no authentication. Never submit real customer data. Review the deployment prerequisites before any external access.
 
 OpenAI Codex assisted with architecture, scaffolding, implementation, debugging, tests, code review and documentation. The candidate remains responsible for reviewing, running, understanding and defending the work. This repository makes no claim of unaided line-by-line authorship.

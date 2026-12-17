@@ -403,3 +403,9 @@ def test_score_override_rejected():
     )
     with pytest.raises(ValueError):
         providers.parse('{"need":"not-a-fact","confidence":1}', x)
+
+
+def test_reject_misplaced_email():
+    x = normalize(Website(event_id="1", enquiry="SEO", email="demo@example.com"))
+    with pytest.raises(ValueError):
+        providers.parse('{"authority":"demo@example.com","confidence":0.95}', x)

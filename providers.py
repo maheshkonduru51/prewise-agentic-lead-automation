@@ -157,6 +157,18 @@ class OllamaProvider(BaseLLMProvider):
     def generate(self, prompt, data):
         from ollama import Client
 
+        # Small local models often omit optional properties. Require explicit nulls.
+        local_schema = dict(schema, required=list(schema["properties"]))
+        prompt += (
+            "\nReturn all fields. Read the enquiry and the form fields together. "
+            "Copy verbatim name, email and phone. Company and industry are null unless explicit. "
+            "need = service requested (for example SEO). budget = amount with currency. "
+            "currency = currency symbol or code. timeline = when the customer wants to start. "
+            "authority = buyer role (for example founder). location = explicit place. "
+            "Use JSON null for unavailable facts. Estimate confidence from 0 to 1. "
+            "No commentary or reasoning."
+        )
+
         r = Client(
             host=env("OLLAMA_BASE_URL", "http://localhost:11434"), timeout=90
         ).chat(
@@ -165,7 +177,7 @@ class OllamaProvider(BaseLLMProvider):
                 dict(role="system", content=prompt),
                 dict(role="user", content=data),
             ],
-            format=schema,
+            format=local_schema,
             options={"temperature": 0, "num_ctx": int(env("OLLAMA_NUM_CTX", "4096"))},
             think=False,
         )
@@ -184,6 +196,13 @@ def parse(raw, x):
     for k, v in q.model_dump().items():
         if isinstance(v, str) and v.casefold() not in evidence_text:
             raise ValueError()
+    if q.authority and ("@" in q.authority or any(c.isdigit() for c in q.authority)):
+        raise ValueError("Invalid authority")
+    if any(
+        isinstance(v, str) and v.lower() in ("null", "unknown", "none")
+        for v in q.model_dump().values()
+    ):
+        raise ValueError("Invalid placeholder")
     q.signals = []
     return q
 

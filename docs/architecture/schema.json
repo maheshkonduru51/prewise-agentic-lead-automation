@@ -1,0 +1,455 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Lead operations data model",
+    "output": "docs/architecture/schema.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapY": 90,
+    "gapX": 100
+  },
+  "entities": [
+    {
+      "id": "lead_activities",
+      "label": "lead_activities",
+      "attributes": [
+        {
+          "name": "lead_id",
+          "type": "integer",
+          "references": "leads.id",
+          "key": "fk"
+        },
+        {
+          "name": "detail",
+          "type": "varchar"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "leads",
+      "label": "leads",
+      "attributes": [
+        {
+          "name": "email",
+          "type": "varchar(254)",
+          "key": "uk"
+        },
+        {
+          "name": "phone",
+          "type": "varchar(16)",
+          "key": "uk"
+        },
+        {
+          "name": "status",
+          "type": "varchar"
+        },
+        {
+          "name": "source",
+          "type": "varchar"
+        },
+        {
+          "name": "profile",
+          "type": "json"
+        },
+        {
+          "name": "score",
+          "type": "json"
+        },
+        {
+          "name": "route",
+          "type": "varchar"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "human_reviews",
+      "label": "human_reviews",
+      "attributes": [
+        {
+          "name": "lead_id",
+          "type": "integer",
+          "references": "leads.id",
+          "key": "fk"
+        },
+        {
+          "name": "reason",
+          "type": "varchar"
+        },
+        {
+          "name": "resolution",
+          "type": "varchar"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "message_outbox",
+      "label": "message_outbox",
+      "attributes": [
+        {
+          "name": "event_id",
+          "type": "integer",
+          "references": "events.id",
+          "key": [
+            "uk",
+            "fk"
+          ]
+        },
+        {
+          "name": "lead_id",
+          "type": "integer",
+          "references": "leads.id",
+          "key": "fk"
+        },
+        {
+          "name": "message",
+          "type": "varchar"
+        },
+        {
+          "name": "state",
+          "type": "varchar"
+        },
+        {
+          "name": "booking",
+          "type": "varchar"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "events",
+      "label": "events",
+      "attributes": [
+        {
+          "name": "key",
+          "type": "varchar",
+          "key": "uk"
+        },
+        {
+          "name": "raw",
+          "type": "json"
+        },
+        {
+          "name": "data",
+          "type": "json"
+        },
+        {
+          "name": "lead_id",
+          "type": "integer",
+          "references": "leads.id",
+          "key": "fk"
+        },
+        {
+          "name": "result",
+          "type": "json"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "audit_logs",
+      "label": "audit_logs",
+      "attributes": [
+        {
+          "name": "event_id",
+          "type": "integer",
+          "references": "events.id",
+          "key": "fk"
+        },
+        {
+          "name": "detail",
+          "type": "json"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "evaluation_results",
+      "label": "evaluation_results",
+      "attributes": [
+        {
+          "name": "report",
+          "type": "json"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "processing_errors",
+      "label": "processing_errors",
+      "attributes": [
+        {
+          "name": "event_id",
+          "type": "integer",
+          "references": "events.id",
+          "key": "fk"
+        },
+        {
+          "name": "kind",
+          "type": "varchar"
+        },
+        {
+          "name": "state",
+          "type": "varchar"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "follow_ups",
+      "label": "follow_ups",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "outbox_id",
+          "type": "integer",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "message_outbox.id"
+        },
+        {
+          "name": "purpose",
+          "type": "varchar"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "qualifications",
+      "label": "qualifications",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "event_id",
+          "type": "integer",
+          "key": "fk",
+          "references": "events.id"
+        },
+        {
+          "name": "profile",
+          "type": "json"
+        },
+        {
+          "name": "model",
+          "type": "json"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "integration_connections",
+      "label": "integration_connections",
+      "row": 3,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "source",
+          "type": "varchar",
+          "key": "uk"
+        },
+        {
+          "name": "last_event_id",
+          "type": "integer",
+          "key": "fk",
+          "references": "events.id"
+        },
+        {
+          "name": "id",
+          "type": "integer",
+          "key": "pk"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "lead_activities_leads",
+      "from": "lead_activities",
+      "to": "leads",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "lead_id"
+    },
+    {
+      "id": "human_reviews_leads",
+      "from": "human_reviews",
+      "to": "leads",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "lead_id"
+    },
+    {
+      "id": "message_outbox_events",
+      "from": "message_outbox",
+      "to": "events",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "label": "event_id"
+    },
+    {
+      "id": "message_outbox_leads",
+      "from": "message_outbox",
+      "to": "leads",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "lead_id"
+    },
+    {
+      "id": "events_leads",
+      "from": "events",
+      "to": "leads",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "lead_id"
+    },
+    {
+      "id": "audit_logs_events",
+      "from": "audit_logs",
+      "to": "events",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "event_id"
+    },
+    {
+      "id": "processing_errors_events",
+      "from": "processing_errors",
+      "to": "events",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "event_id"
+    },
+    {
+      "id": "follow_ups_message_outbox",
+      "from": "follow_ups",
+      "to": "message_outbox",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "label": "outbox_id"
+    },
+    {
+      "id": "qualifications_events",
+      "from": "qualifications",
+      "to": "events",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "event_id"
+    },
+    {
+      "id": "integration_connections_events",
+      "from": "integration_connections",
+      "to": "events",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "label": "last_event_id"
+    }
+  ]
+}

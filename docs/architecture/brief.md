@@ -6,3 +6,5 @@ Deliver five independent landscape views. Use teal for the trusted Python proces
 4. ER. Place leads and events centrally. Show unique identity and event keys and dependent history. Qualifications live in event results and latest profile. Follow-ups live in outbox.
 5. Recovery. Separate transport failures, validation failures, manual decisions and opt-out. Show pending event recovery after transaction rollback.
 Export SVGs to docs/architecture/{system,workflow,providers,entities,recovery}.svg and reference the relative SVG path using Markdown image syntax in README.md after checking each export. The standalone HTML diagrams are already linked.
+
+The original entities export documents the earlier schema. Use schema.html for the current eleven-table design. The generic CRM receiver now accepts mapped inbound payloads. Vendor-specific adapters remain optional.
