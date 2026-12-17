@@ -1,0 +1,2 @@
+# Preserve Archify's validated self-contained exports byte for byte.
+docs/architecture/*.html -text -diff linguist-generated=true

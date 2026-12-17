@@ -1,0 +1,20 @@
+flowchart LR
+  input["Receipt<br/>Durable event"]
+  guard["Safety rules<br/>Untrusted input"]
+  model["Extract<br/>Bounded retries"]
+  route["Route<br/>Validated facts"]
+  out["Simulate<br/>Check consent and cap"]
+  stop["Suppress<br/>Opted out"]
+  queue["Error queue<br/>Retry by operator"]
+  review["Human review<br/>Inspect and close"]
+  pending["Pending event<br/>Replay after rollback"]
+  input --> guard
+  guard --> model
+  model --> route
+  route --> out
+  guard --> stop
+  guard --> |Sensitive| review
+  model --> |Unavailable| review
+  review --> |Model failure| queue
+  out --> |Delivery failure| queue
+  input --> |Write failure| pending

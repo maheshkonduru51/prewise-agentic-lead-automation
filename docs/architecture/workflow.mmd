@@ -1,0 +1,20 @@
+flowchart LR
+  capture["Capture<br/>Instagram or web"]
+  norm["Normalize<br/>Persist event key"]
+  dedup["Match identity<br/>Email or phone"]
+  qual["Qualify<br/>Validate facts"]
+  save["Store<br/>Profile and audit"]
+  score["Score<br/>Weighted evidence"]
+  route["Route<br/>Apply guardrails"]
+  act["Simulate<br/>Consult or follow up"]
+  review["Hand over<br/>Sensitive or unsure"]
+  park["Suppress<br/>Cold or opted out"]
+  capture --> norm
+  norm --> dedup
+  dedup --> qual
+  qual --> save
+  save --> score
+  score --> route
+  route --> act
+  route --> review
+  route --> park

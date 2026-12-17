@@ -1,0 +1,17 @@
+flowchart LR
+  mode["Provider manager<br/>Mode selection"]
+  mock["Mock<br/>Simulated rules"]
+  groq["Groq<br/>Approved free model"]
+  gem["Gemini<br/>One active profile"]
+  local["Ollama<br/>Optional local CPU"]
+  valid["Pydantic<br/>Schema and evidence"]
+  human["Human review<br/>Queue failure"]
+  mode --> |Default| mock
+  mode --> |Approved live| groq
+  groq --> |Unavailable| gem
+  gem --> |Unavailable| local
+  local --> |Unavailable| human
+  groq --> valid
+  gem --> valid
+  local --> valid
+  mock --> valid

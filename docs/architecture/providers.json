@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Qualification policy",
+    "quality_profile": "showcase",
+    "output": "docs/architecture/providers.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "mode",
+      "label": "Provider manager",
+      "sublabel": "Mode selection",
+      "type": "backend"
+    },
+    {
+      "id": "mock",
+      "label": "Mock",
+      "sublabel": "Simulated rules",
+      "type": "backend"
+    },
+    {
+      "id": "groq",
+      "label": "Groq",
+      "sublabel": "Approved free model",
+      "type": "cloud"
+    },
+    {
+      "id": "gem",
+      "label": "Gemini",
+      "sublabel": "One active profile",
+      "type": "cloud"
+    },
+    {
+      "id": "local",
+      "label": "Ollama",
+      "sublabel": "Optional local CPU",
+      "type": "backend"
+    },
+    {
+      "id": "valid",
+      "label": "Pydantic",
+      "sublabel": "Schema and evidence",
+      "type": "security"
+    },
+    {
+      "id": "human",
+      "label": "Human review",
+      "sublabel": "Queue failure",
+      "type": "external"
+    }
+  ],
+  "connections": [
+    {
+      "id": "mode-mock",
+      "from": "mode",
+      "to": "mock",
+      "label": "Default"
+    },
+    {
+      "id": "mode-groq",
+      "from": "mode",
+      "to": "groq",
+      "label": "Approved live"
+    },
+    {
+      "id": "groq-gem",
+      "from": "groq",
+      "to": "gem",
+      "label": "Unavailable"
+    },
+    {
+      "id": "gem-local",
+      "from": "gem",
+      "to": "local",
+      "label": "Unavailable"
+    },
+    {
+      "id": "local-human",
+      "from": "local",
+      "to": "human",
+      "label": "Unavailable"
+    },
+    {
+      "id": "groq-valid",
+      "from": "groq",
+      "to": "valid"
+    },
+    {
+      "id": "gem-valid",
+      "from": "gem",
+      "to": "valid"
+    },
+    {
+      "id": "local-valid",
+      "from": "local",
+      "to": "valid"
+    },
+    {
+      "id": "mock-valid",
+      "from": "mock",
+      "to": "valid"
+    }
+  ]
+}

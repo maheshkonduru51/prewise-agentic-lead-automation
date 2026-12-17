@@ -1,0 +1,68 @@
+erDiagram
+  lead_activities {
+    integer lead_id FK
+    varchar detail
+    integer id PK
+    datetime created
+  }
+  leads {
+    varchar(254) email UK
+    varchar(16) phone UK
+    varchar status
+    varchar source
+    json profile
+    json score
+    varchar route
+    integer id PK
+    datetime created
+  }
+  human_reviews {
+    integer lead_id FK
+    varchar reason
+    varchar resolution
+    integer id PK
+    datetime created
+  }
+  message_outbox {
+    integer event_id UK,FK
+    integer lead_id FK
+    varchar message
+    varchar state
+    varchar booking
+    integer id PK
+    datetime created
+  }
+  events {
+    varchar key UK
+    json raw
+    json data
+    integer lead_id FK
+    json result
+    integer id PK
+    datetime created
+  }
+  audit_logs {
+    integer event_id FK
+    json detail
+    integer id PK
+    datetime created
+  }
+  evaluation_results {
+    json report
+    integer id PK
+    datetime created
+  }
+  processing_errors {
+    integer event_id FK
+    varchar kind
+    varchar state
+    integer id PK
+    datetime created
+  }
+  leads ||--o{ lead_activities : lead_id
+  leads ||--o{ human_reviews : lead_id
+  events ||--o| message_outbox : event_id
+  leads ||--o{ message_outbox : lead_id
+  leads ||--o{ events : lead_id
+  events ||--o{ audit_logs : event_id
+  events ||--o{ processing_errors : event_id
