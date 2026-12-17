@@ -8,7 +8,6 @@ import {
   NavLink,
   useParams,
   useLocation,
-  useNavigate,
 } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -52,14 +51,17 @@ const date = (s: string) =>
     "en-IN",
     { dateStyle: "medium", timeStyle: "short" },
   );
-async function api(path: string, body?: unknown) {
+async function api(path: string, body?: unknown, trace?: string) {
   const r = await fetch(
     (import.meta.env.VITE_API_URL || "") + "/api/v1/" + path,
     body === undefined
       ? {}
       : {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(trace ? { "X-Workflow": trace } : {}),
+          },
           body: JSON.stringify(body),
         },
   );
@@ -221,6 +223,7 @@ function Home({ s }: { s: Row }) {
             <ResponsiveContainer width="100%" height={155}>
               <PieChart>
                 <Pie
+                  isAnimationActive={false}
                   data={sources}
                   dataKey="value"
                   innerRadius={47}
@@ -440,12 +443,20 @@ function Detail({ refresh }: { refresh: () => void }) {
   );
 }
 function PlayPage({ s, refresh }: Row) {
+  const [progress, track] = useState<Row>({});
   const [c, choose] = useState(s.cases[0]),
     [busy, wait] = useState(false),
     [result, set] = useState<Row>(),
     [err, error] = useState("");
   const custom = (changes: Row) => {
-    choose({ ...c, ...changes, id: null });
+    choose({
+      ...c,
+      text: msg,
+      name: c.name ?? c.raw.name,
+      email: c.email ?? c.raw.email,
+      ...changes,
+      id: null,
+    });
     set(undefined);
     error("");
   };
@@ -454,10 +465,19 @@ function PlayPage({ s, refresh }: Row) {
     error("");
     set(undefined);
     const id = c.key || crypto.randomUUID();
+    const trace = crypto.randomUUID();
+    track({ stage: "Capture", retrying: !!err });
+    const timer = setInterval(
+      () =>
+        api("progress/" + trace)
+          .then(track)
+          .catch(() => {}),
+      400,
+    );
     choose({ ...c, key: id });
     try {
       const r = await (c.id
-        ? api("ingest/replay/" + c.id, {})
+        ? api("ingest/replay/" + c.id, {}, trace)
         : api(
             "ingest/" +
               (c.source === "website" ? "website" : "instagram-simulated"),
@@ -469,12 +489,14 @@ function PlayPage({ s, refresh }: Row) {
                   name: c.name || null,
                 }
               : { sender: "demo", event_id: id, message: { text: c.text } },
+            trace,
           ));
       set(r);
       refresh();
     } catch (e) {
       error(String(e));
     } finally {
+      clearInterval(timer);
       wait(false);
     }
   }
@@ -491,14 +513,20 @@ function PlayPage({ s, refresh }: Row) {
         {[
           "Capture",
           "Normalize",
-          "Qualify",
           "Deduplicate",
+          "Qualify",
           "Store",
           "Score",
           "Route",
           "Act",
         ].map((v, i) => (
-          <div key={i} className={result ? "done" : busy ? "pulse" : ""}>
+          <div
+            key={i}
+            style={{ animationDelay: i * 65 + "ms" }}
+            className={
+              result ? "done" : busy && progress.stage === v ? "pulse" : ""
+            }
+          >
             <span>{result ? <Check size={17} /> : i + 1}</span>
             {v}
           </div>
@@ -605,7 +633,10 @@ function PlayPage({ s, refresh }: Row) {
           ) : (
             <div className="empty">
               <Activity />
-              {busy ? "Processing event…" : "Waiting for input"}
+              {busy
+                ? (progress.retrying ? "Retrying · " : "Processing · ") +
+                  (progress.stage || "Capture")
+                : "Waiting for input"}
             </div>
           )}
         </Panel>

@@ -10,3 +10,8 @@ __pycache__/
 results/
 *.log
 *.gguf
+*.browser-check.json
+*.delivery.json
+*.finalize*.json
+*.delivery-pending.json
+.archify*/

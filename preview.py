@@ -1,0 +1,34 @@
+"""Local-only preview with built assets. Never activates hosted models."""
+
+import os
+from pathlib import Path
+
+os.environ["LLM_MODE"] = "mock"
+os.environ["DATABASE_URL"] = "sqlite:///prewise.db"
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from api import app
+
+if not Path("web/dist/index.html").exists():
+    raise SystemExit("Run npm --prefix web run build first.")
+app.mount("/assets", StaticFiles(directory="web/dist/assets"), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/leads", include_in_schema=False)
+@app.get("/leads/{lead_id:int}", include_in_schema=False)
+@app.get("/play", include_in_schema=False)
+@app.get("/system", include_in_schema=False)
+@app.get("/evaluation", include_in_schema=False)
+def shell():
+    return FileResponse("web/dist/index.html")
+
+
+if __name__ == "__main__":
+    import uvicorn
+    from alembic import command
+    from alembic.config import Config
+
+    command.upgrade(Config("alembic.ini"), "head")
+    uvicorn.run(app, host="127.0.0.1", port=8010, access_log=False)
