@@ -1,6 +1,6 @@
 import os
 
-from dotenv import load_dotenv
+from settings import configure
 from sqlalchemy import (
     JSON,
     Column,
@@ -13,7 +13,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-load_dotenv()
+configure()
 Base = declarative_base()
 url = os.getenv("DATABASE_URL") or "sqlite:///prewise.db"
 engine = create_engine(
@@ -88,3 +88,27 @@ class Error(Row):
 class Evaluation(Row):
     __tablename__ = "evaluation_results"
     report = Column(JSON)
+
+
+class QualificationRecord(Row):
+    __tablename__ = "qualifications"
+    event_id = Column(ForeignKey("events.id"), nullable=False, index=True)
+    profile = Column(JSON, nullable=False)
+    model = Column(JSON, nullable=False)
+
+
+class FollowUp(Row):
+    __tablename__ = "follow_ups"
+    outbox_id = Column(ForeignKey("message_outbox.id"), nullable=False, unique=True)
+    purpose = Column(String, nullable=False)
+
+
+class Integration(Row):
+    __tablename__ = "integration_connections"
+    source = Column(String, nullable=False, unique=True)
+    last_event_id = Column(ForeignKey("events.id"), nullable=False, index=False)
+
+
+from sqlalchemy import Index
+
+Index("ix_integration_last_event", Integration.last_event_id)

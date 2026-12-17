@@ -17,9 +17,9 @@ last = {}
 def config():
     p = env("GEMINI_ACTIVE_PROFILE", "1")
     return {
-        "groq": (env("GROQ_MODEL"), env("GROQ_API_KEY")),
+        "groq": (env("GROQ_MODEL") or "openai/gpt-oss-20b", env("GROQ_API_KEY")),
         "gemini": (
-            env("GEMINI_MODEL"),
+            env("GEMINI_MODEL") or "gemini-3.6-flash",
             env("GEMINI_API_KEY_" + p) if p in ("1", "2", "3") else None,
         ),
         "ollama": (
@@ -35,8 +35,51 @@ def config():
 
 def enabled(k):
     return all(config()[k]) and (
-        k == "ollama" or k in env("CONFIRMED_FREE_PROVIDERS", "").split(",")
+        k == "ollama"
+        or (
+            env("FREE_ONLY_MODE", "true") == "true"
+            and env("ALLOW_PAID_API_USAGE", "false") == "false"
+            and approval(k) in env("CONFIRMED_FREE_PROVIDERS", "").split(",")
+        )
     )
+
+
+def approval(k):
+    profile = env("GEMINI_ACTIVE_PROFILE", "1") + ":" if k == "gemini" else ""
+    return k + ":" + profile + str(config()[k][0])
+
+
+def profiles():
+    return [
+        dict(
+            id=str(i),
+            name=env(f"GEMINI_PROFILE_{i}_NAME") or f"Google AI Studio Profile {i}",
+            configured=bool(env(f"GEMINI_API_KEY_{i}")),
+        )
+        for i in range(1, 4)
+    ]
+
+
+def classify(exc):
+    code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    message = str(exc).lower()
+    if any(
+        s in message for s in ("safety", "refusal", "content_filter", "blocked content")
+    ):
+        return "safety"
+    if code == 429:
+        return "quota" if "quota" in message or "daily" in message else "rate_limit"
+    if code in (401, 403):
+        return "authentication"
+    if code == 404 or "model_not_found" in message:
+        return "model_unavailable"
+    if code in (408, 504) or "timeout" in type(exc).__name__.lower():
+        return "timeout"
+    if str(code).startswith("5"):
+        return "server"
+    if isinstance(exc, ValueError):
+        return "schema"
+    return "request"
 
 
 def health():
@@ -70,6 +113,11 @@ class GroqProvider(BaseLLMProvider):
             response_format={"type": "json_object"},
         )
         self.tokens = r.usage.total_tokens if r.usage else None
+        if (
+            getattr(r.choices[0].message, "refusal", None)
+            or getattr(r.choices[0], "finish_reason", None) == "content_filter"
+        ):
+            raise ValueError("safety refusal")
         return r.choices[0].message.content
 
 
@@ -95,6 +143,13 @@ class GeminiProvider(BaseLLMProvider):
             self.tokens = (
                 r.usage_metadata.total_token_count if r.usage_metadata else None
             )
+            if getattr(
+                getattr(r, "prompt_feedback", None), "block_reason", None
+            ) or any(
+                "SAFETY" in str(getattr(c, "finish_reason", ""))
+                for c in getattr(r, "candidates", []) or []
+            ):
+                raise ValueError("safety refusal")
             return r.text
 
 
@@ -111,7 +166,7 @@ class OllamaProvider(BaseLLMProvider):
                 dict(role="user", content=data),
             ],
             format=schema,
-            options={"temperature": 0},
+            options={"temperature": 0, "num_ctx": int(env("OLLAMA_NUM_CTX", "4096"))},
             think=False,
         )
         self.tokens = (r.eval_count or 0) + (r.prompt_eval_count or 0)
@@ -123,8 +178,11 @@ def parse(raw, x):
         raise ValueError()
     raw = re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", raw.strip())
     q = Qualification.model_validate_json(raw)
+    evidence_text = " ".join(
+        v for v in (x.name, x.email, x.phone, x.enquiry) if v
+    ).casefold()
     for k, v in q.model_dump().items():
-        if isinstance(v, str) and v.casefold() not in x.model_dump_json().casefold():
+        if isinstance(v, str) and v.casefold() not in evidence_text:
             raise ValueError()
     q.signals = []
     return q
@@ -182,23 +240,14 @@ class ProviderManager:
                         else None,
                     )
                 except Exception as exc:
-                    code = getattr(exc, "status_code", None) or getattr(
-                        exc, "code", None
-                    )
-                    kind = (
-                        "quota"
-                        if code == 429
-                        else "timeout"
-                        if "timeout" in type(exc).__name__.lower()
-                        else "server"
-                        if str(code).startswith("5")
-                        else "schema"
-                        if isinstance(exc, ValueError)
-                        else "request"
-                    )
+                    kind = classify(exc)
                     last[k] = kind
                     attempts.append([k, kind])
-                    if kind == "quota":
+                    if kind == "safety":
+                        return None, dict(
+                            provider="unavailable", prompt=version, attempts=attempts
+                        )
+                    if kind in ("quota", "rate_limit"):
                         delay = getattr(
                             getattr(exc, "response", None), "headers", {}
                         ).get("retry-after", "")
@@ -206,7 +255,7 @@ class ProviderManager:
                             max(60, int(delay)) if delay.isdigit() else 86400
                         )
                         break
-                    if kind == "request":
+                    if kind in ("request", "authentication", "model_unavailable"):
                         break
                     if not i:
                         stage("Qualify", True)

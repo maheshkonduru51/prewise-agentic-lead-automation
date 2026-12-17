@@ -3,6 +3,12 @@
 import argparse
 import time
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+load_dotenv(
+    Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Prewise" / "providers.env"
+)
 
 from domain import LeadInput
 from providers import GeminiProvider, GroqProvider, OllamaProvider, enabled, env, parse

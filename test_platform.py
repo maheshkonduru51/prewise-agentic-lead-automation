@@ -281,3 +281,125 @@ def test_progress(client):
     r = client.post("/api/v1/ingest/replay/C01", headers={"X-Workflow": key})
     assert r.is_success
     assert client.get("/api/v1/progress/" + key).json()["stage"] == "Act"
+
+
+def test_crm_intake(client, monkeypatch):
+    import secrets
+
+    token = secrets.token_hex()
+    monkeypatch.setenv("CRM_INGEST_TOKEN", token)
+    data = dict(
+        event_id="crm1", crm_id="record1", enquiry="Need SEO", email="a@example.com"
+    )
+    path = "/api/v1/ingest/crm"
+    assert client.post(path, json=data).status_code == 401
+    send(client)
+
+    def post():
+        return client.post(path, json=data, headers={"X-CRM-Token": token}).json()
+
+    result = post()
+    assert result["duplicate"] and result["source"] == "crm"
+    assert post()["replay"]
+
+
+def test_crm_mapping(client, monkeypatch):
+    import json, secrets
+
+    token = secrets.token_urlsafe(48)
+    monkeypatch.setenv("CRM_INGEST_TOKEN", token)
+    monkeypatch.setenv(
+        "CRM_FIELD_MAP",
+        json.dumps(
+            dict(event_id="event", crm_id="contact", enquiry="note", email="address")
+        ),
+    )
+    r = client.post(
+        "/api/v1/ingest/crm",
+        headers={"X-CRM-Token": token},
+        json=dict(event="x", contact="1", note="SEO", address="demo@example.com"),
+    )
+    assert r.json()["route"] == "follow-up"
+    assert token not in client.get("/api/v1/state").text
+
+
+def test_profile_guard(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_ACTIVE_PROFILE", "1")
+    monkeypatch.delenv("GEMINI_API_KEY_3", raising=False)
+    assert client.post("/api/v1/profile/3").status_code == 409
+    monkeypatch.setattr(api, "profiles", lambda: [dict(id="2", configured=True)])
+    assert client.post("/api/v1/profile/2").json()["profile"] == "2"
+    assert providers.approval("gemini").startswith("gemini:2:")
+    monkeypatch.setenv("ALLOW_PAID_API_USAGE", "true")
+    assert not providers.enabled("gemini")
+
+
+def test_history_and_attack(client, store):
+    from db import QualificationRecord, FollowUp, Integration
+
+    r = client.post("/api/v1/ingest/replay/C24").json()
+    assert (
+        r["route"] == "review"
+        and r["status"] == "HANDED_OVER"
+        and r["score"]["points"] == 0
+    )
+    with store() as db:
+        assert db.query(FollowUp).count() == 0
+        assert (
+            db.query(QualificationRecord).count() == db.query(Integration).count() == 1
+        )
+    send(client)
+    with store() as db:
+        assert db.query(FollowUp).count() == 1
+
+
+@pytest.mark.parametrize(
+    "code,reason,kind",
+    [
+        (401, "", "authentication"),
+        (404, "", "model_unavailable"),
+        (429, "quota", "quota"),
+        (429, "", "rate_limit"),
+        (500, "", "server"),
+        (400, "safety", "safety"),
+        (400, "", "request"),
+    ],
+)
+def test_error_class(code, reason, kind):
+    e = Exception(reason)
+    e.status_code = code
+    assert providers.classify(e) == kind
+
+
+def test_simulator_isolation(client, monkeypatch):
+    import secrets
+
+    token = secrets.token_urlsafe(48)
+    monkeypatch.setenv("CRM_INGEST_TOKEN", token)
+    data = dict(
+        event_id="one", crm_id="test", enquiry="Need SEO", email="demo@example.com"
+    )
+    path = "/api/v1/ingest/crm"
+    assert client.post(path + "-simulated", json=data).is_success
+    state = client.get("/api/v1/state").json()
+    assert next(a for a in state["integrations"] if a["name"] == "crm")["last"] is None
+    assert not client.post(path, json=data, headers={"X-CRM-Token": token}).json()[
+        "replay"
+    ]
+
+
+def test_external_origin(client):
+    assert (
+        client.post(
+            "/api/v1/ingest/replay/C01", headers={"Origin": "https://example.com"}
+        ).status_code
+        == 403
+    )
+
+
+def test_score_override_rejected():
+    x = normalize(
+        Website(email="a@example.com", enquiry="Need SEO", event_id="not-a-fact")
+    )
+    with pytest.raises(ValueError):
+        providers.parse('{"need":"not-a-fact","confidence":1}', x)

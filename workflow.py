@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from db import Activity, Audit, Error, Lead, Outbox, Receipt, Review, Session
 from domain import LeadInput, Qualification, contacts, normalize, transition
 from progress import stage
+from db import QualificationRecord, FollowUp, Integration
 from rules import R, enrich, evidence, safety, score
 
 lock = RLock()
@@ -178,6 +179,8 @@ def process(s, r, manager, version, retry):
                 booking="awaiting preference" if hot else None,
             )
             s.add(row)
+            s.flush()
+            s.add(FollowUp(outbox_id=row.id, purpose=route))
             try:
                 simulate(row)
             except Exception:
@@ -205,6 +208,13 @@ def process(s, r, manager, version, retry):
         reason=reason,
     )
     r.result = result
+    s.add(QualificationRecord(event_id=r.id, profile=l.profile, model=meta))
+    channel = "crm-simulated" if r.raw.get("simulation") else x.source
+    connection = s.query(Integration).filter_by(source=channel).first()
+    if not connection:
+        connection = Integration(source=channel)
+        s.add(connection)
+    connection.last_event_id = r.id
     s.add(Audit(event_id=r.id, detail=result))
     return result
 
@@ -212,7 +222,11 @@ def process(s, r, manager, version, retry):
 def ingest(data, factory=Session, manager=None, version="v2", retry=False):
     stage("Normalize")
     x = normalize(data)
-    key = x.source + ":" + x.event_id
+    key = (
+        ("crm-simulated" if getattr(data, "simulation", False) else x.source)
+        + ":"
+        + x.event_id
+    )
     if manager is None:
         from providers import ProviderManager
 

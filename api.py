@@ -22,9 +22,12 @@ from db import (
     Session,
     engine,
 )
-from domain import Instagram, Website, edges
+from domain import CRM, SimulatedCRM, Instagram, Website, edges
+import secrets
+from fastapi import Header
 from progress import request_id, stage, states
 from providers import health as provider_health
+from providers import profiles
 from workflow import ingest, lock, move, simulate
 
 app = FastAPI(title="Prewise Digital")
@@ -53,6 +56,37 @@ def website(data: Website):
     return ingest(data)
 
 
+@app.post("/api/v1/ingest/crm")
+def crm(data: dict, x_crm_token: str = Header(default="")):
+    token = os.getenv("CRM_INGEST_TOKEN")
+    if not token:
+        raise HTTPException(503, "CRM intake disabled")
+    if not secrets.compare_digest(token.encode(), x_crm_token.encode()):
+        raise HTTPException(401, "Invalid CRM token")
+    try:
+        mapping = json.loads(os.getenv("CRM_FIELD_MAP") or "{}")
+        if mapping:
+            data = {k: data[v] for k, v in mapping.items() if v in data}
+        parsed = CRM.model_validate(data)
+    except (ValueError, AttributeError, TypeError):
+        raise HTTPException(422, "Invalid CRM payload or mapping")
+    return ingest(parsed)
+
+
+@app.post("/api/v1/profile/{profile}")
+def select_profile(profile: str):
+    with lock:
+        if profile not in [p["id"] for p in profiles() if p["configured"]]:
+            raise HTTPException(409, "Profile has no configured credential")
+        os.environ["GEMINI_ACTIVE_PROFILE"] = profile
+        return {"profile": profile}
+
+
+@app.post("/api/v1/ingest/crm-simulated")
+def crm_sample(data: SimulatedCRM):
+    return ingest(data)
+
+
 @app.post("/api/v1/ingest/instagram-simulated")
 def instagram(data: Instagram):
     return ingest(data)
@@ -64,6 +98,12 @@ hits = defaultdict(deque)
 @app.middleware("http")
 async def guard(request, call_next):
     if request.method == "POST":
+        origin = request.headers.get("origin")
+        if origin and origin not in (
+            str(request.base_url).rstrip("/"),
+            os.getenv("UI_ORIGIN", "http://localhost:5173"),
+        ):
+            return JSONResponse({"detail": "Origin rejected"}, 403)
         key = request.headers.get("x-workflow", "")
         if len(key) == 36:
             request_id.set(key)
@@ -98,6 +138,10 @@ def cases():
 
 
 def payload(raw):
+    if raw.get("simulation"):
+        return SimulatedCRM(**raw)
+    if "crm_id" in raw:
+        return CRM(**raw)
     return Instagram(**raw) if "sender" in raw else Website(**raw)
 
 
@@ -138,6 +182,12 @@ def state():
         integrations = []
         for name, kind, secret, setup in [
             ("website", "Simulator", "", "Use the enquiry form"),
+            (
+                "crm",
+                "Inbound API",
+                "CRM_INGEST_TOKEN",
+                "POST /api/v1/ingest/crm with X-CRM-Token",
+            ),
             ("instagram", "Simulator", "", "Use the DM playground"),
             (
                 "Meta",
@@ -171,7 +221,13 @@ def state():
             ),
         ]:
             latest = next(
-                (e.created for e in events if e.data["source"] == name and e.result),
+                (
+                    e.created
+                    for e in events
+                    if e.data["source"] == name
+                    and e.result
+                    and not e.raw.get("simulation")
+                ),
                 None,
             )
             integrations.append(
@@ -179,7 +235,11 @@ def state():
                     name=name,
                     type=kind,
                     configured=not secret or bool(os.getenv(secret)),
-                    state="interface only" if secret else "available",
+                    state=("enabled" if os.getenv(secret) else "disabled")
+                    if name == "crm"
+                    else "interface only"
+                    if secret
+                    else "available",
                     last=latest,
                     setup=setup,
                 )
@@ -190,6 +250,7 @@ def state():
             mode=os.getenv("LLM_MODE", "mock"),
             database=health()["database"],
             providers=provider_health(),
+            profiles=profiles(),
             activity=[fields(a, "lead_id", "detail") for a in rows(Activity)[:50]],
             audit=[
                 dict(

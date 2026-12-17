@@ -25,6 +25,15 @@ import {
   MessageCircle,
   Globe,
   Activity,
+  Flame,
+  Snowflake,
+  Sun,
+  Inbox,
+  UserRoundCheck,
+  Send,
+  Sparkles,
+  Moon,
+  Search,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -38,6 +47,7 @@ import {
   Cell,
 } from "recharts";
 import "./style.css";
+import "./studio.css";
 type Row = Record<string, any>;
 const nav = [
   ["/", "Overview", LayoutDashboard],
@@ -129,12 +139,18 @@ function Facts({ data }: { data: Row }) {
 function Stats({ items }: { items: Row }) {
   return (
     <div className="stats">
-      {Object.entries(items).map(([k, v]) => (
-        <section key={k}>
-          <small>{k}</small>
-          <strong>{v}</strong>
-        </section>
-      ))}
+      {Object.entries(items).map(([k, v], i) => {
+        const Icon =
+          [Users, Flame, Sun, Snowflake, Inbox, UserRoundCheck, Send][i] ||
+          Activity;
+        return (
+          <section key={k}>
+            <Icon />
+            <small>{k}</small>
+            <strong>{v}</strong>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -169,17 +185,31 @@ function Home({ s }: { s: Row }) {
       leads: l.filter((a) => a.created.startsWith(day)).length,
     };
   });
-  const sources = ["website", "instagram"].map((name) => ({
+  const colors = ["#6554da", "#d45185", "#008579"];
+  const sources = ["website", "instagram", "crm"].map((name) => ({
     name,
     value: l.filter((a) => a.source === name).length,
   }));
   return (
     <>
       <div className="hero">
+        <div className="orbit" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <Sparkles />
+        </div>
         <div>
-          <small>PIPELINE OVERVIEW</small>
+          <small>PREWISE DIGITAL　 /　 SALES INTELLIGENCE</small>
           <h1>Lead operations</h1>
-          <p>Track enquiries from first contact to handover.</p>
+          <p>
+            {l.length
+              ? count("HOT") +
+                (count("HOT") === 1 ? " hot lead · " : " hot leads · ") +
+                l.filter((a) => a.route === "review").length +
+                " awaiting review"
+              : "Track enquiries from first contact to handover."}
+          </p>
         </div>
         <Link className="primary" to="/play">
           <Play size={16} /> Run workflow
@@ -212,10 +242,22 @@ function Home({ s }: { s: Row }) {
           <Panel title="Qualified leads · last 7 days (UTC)">
             <ResponsiveContainer width="100%" height={210}>
               <BarChart data={days}>
-                <XAxis dataKey="day" />
+                <defs>
+                  <linearGradient id="volume" x1="0" y1="0" x2="0" y2="1">
+                    <stop stopColor="#6354dd" />
+                    <stop offset="1" stopColor="#aaa2fd" />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="day" axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} width={30} />
                 <Tooltip />
-                <Bar dataKey="leads" fill="#087f75" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="leads"
+                  maxBarSize={40}
+                  background={{ fill: "var(--track)", radius: 8 }}
+                  fill="url(#volume)"
+                  radius={[8, 8, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </Panel>
@@ -230,7 +272,7 @@ function Home({ s }: { s: Row }) {
                   outerRadius={70}
                 >
                   {sources.map((v, i) => (
-                    <Cell key={i} fill={i ? "#8273dc" : "#087f75"} />
+                    <Cell key={i} fill={colors[i]} />
                   ))}
                 </Pie>
                 <Tooltip />
@@ -238,8 +280,9 @@ function Home({ s }: { s: Row }) {
             </ResponsiveContainer>
             {sources.map((x, i) => (
               <div key={i} className="line">
-                <span style={{ color: i ? "#6252bd" : "#087f75" }}>
-                  {x.name}
+                <span>
+                  <i className="dot" style={{ background: colors[i] }} />
+                  {x.name === "crm" ? "CRM" : x.name}
                 </span>
                 <b>{x.value}</b>
               </div>
@@ -443,6 +486,16 @@ function Detail({ refresh }: { refresh: () => void }) {
   );
 }
 function PlayPage({ s, refresh }: Row) {
+  const stages = [
+    "Capture",
+    "Normalize",
+    "Deduplicate",
+    "Qualify",
+    "Store",
+    "Score",
+    "Route",
+    "Act",
+  ];
   const [progress, track] = useState<Row>({});
   const [c, choose] = useState(s.cases[0]),
     [busy, wait] = useState(false),
@@ -480,9 +533,12 @@ function PlayPage({ s, refresh }: Row) {
         ? api("ingest/replay/" + c.id, {}, trace)
         : api(
             "ingest/" +
-              (c.source === "website" ? "website" : "instagram-simulated"),
-            c.source === "website"
+              (c.source === "website" ? "website" : c.source + "-simulated"),
+            c.source !== "instagram"
               ? {
+                  ...(c.source === "crm"
+                    ? { crm_id: c.crm_id || "sample-" + id }
+                    : {}),
                   event_id: id,
                   enquiry: c.text,
                   email: c.email || null,
@@ -509,28 +565,60 @@ function PlayPage({ s, refresh }: Row) {
         {s.mode === "mock" ? "Simulated qualification" : "Live provider mode"} ·
         Delivery simulated
       </p>
-      <div className="pipeline">
-        {[
-          "Capture",
-          "Normalize",
-          "Deduplicate",
-          "Qualify",
-          "Store",
-          "Score",
-          "Route",
-          "Act",
-        ].map((v, i) => (
-          <div
-            key={i}
-            style={{ animationDelay: i * 65 + "ms" }}
-            className={
-              result ? "done" : busy && progress.stage === v ? "pulse" : ""
-            }
-          >
-            <span>{result ? <Check size={17} /> : i + 1}</span>
-            {v}
-          </div>
-        ))}
+      <div className="flowPanel">
+        <div className="flowHeader">
+          <span>
+            <Workflow /> Event pipeline
+          </span>
+          <span role="status">
+            {err
+              ? "Failed"
+              : busy
+                ? (progress.retrying ? "Retrying · " : "Processing · ") +
+                  (progress.stage || "Capture")
+                : result
+                  ? result.replay
+                    ? "Saved decision"
+                    : result.route === "review"
+                      ? "Review required"
+                      : result.route === "delivery failed"
+                        ? "Delivery failed"
+                        : "Completed"
+                  : "Ready"}
+          </span>
+        </div>
+        <div className="pipeline">
+          {stages.map((v, i) => (
+            <div
+              key={i}
+              style={{ animationDelay: i * 65 + "ms" }}
+              className={
+                result?.replay
+                  ? ""
+                  : result && i === 7 && result.route === "delivery failed"
+                    ? "failed"
+                    : result || (busy && stages.indexOf(progress.stage) > i)
+                      ? "done"
+                      : busy && progress.stage === v
+                        ? "pulse"
+                        : ""
+              }
+            >
+              <span>
+                {result?.replay ? (
+                  "–"
+                ) : result && i === 7 && result.route === "delivery failed" ? (
+                  "!"
+                ) : result || (busy && stages.indexOf(progress.stage) > i) ? (
+                  <Check size={17} />
+                ) : (
+                  i + 1
+                )}
+              </span>
+              {v}
+            </div>
+          ))}
+        </div>
       </div>
       <div className="pair">
         <Panel title="Incoming enquiry">
@@ -558,18 +646,30 @@ function PlayPage({ s, refresh }: Row) {
               ))}
             </select>
             <div className="toolbar">
-              {["website", "instagram"].map((v, i) => (
+              {["website", "instagram", "crm"].map((v, i) => (
                 <button
                   className={c.source === v ? "active" : ""}
                   key={v}
                   onClick={() => custom({ source: v, text: msg, key: null })}
                 >
-                  {i ? <MessageCircle /> : <Globe />}
-                  {v}
+                  {i === 2 ? <Database /> : i ? <MessageCircle /> : <Globe />}
+                  {i === 2 ? "CRM" : v}
                 </button>
               ))}
             </div>
-            {c.source === "website" &&
+            {c.source === "crm" && (
+              <label>
+                CRM record ID · simulator
+                <input
+                  placeholder="Auto-generated"
+                  value={c.crm_id || ""}
+                  onChange={(e) =>
+                    custom({ crm_id: e.target.value, key: null })
+                  }
+                />
+              </label>
+            )}
+            {c.source !== "instagram" &&
               ["name", "email"].map((k) => (
                 <label key={k}>
                   {k}
@@ -608,22 +708,33 @@ function PlayPage({ s, refresh }: Row) {
             <p role="alert">Failed · {err}</p>
           ) : result ? (
             <>
+              <div className="decisionCard">
+                <strong>
+                  {result.score.points}
+                  <small> / 100</small>
+                </strong>
+                <Badge v={result.score.category} />
+              </div>
               <Badge
                 v={
-                  result.route === "review"
-                    ? "Human review required"
-                    : result.replay
-                      ? "Replay"
-                      : "Completed"
+                  result.route === "delivery failed"
+                    ? "Delivery failed"
+                    : result.route === "review"
+                      ? "Human review required"
+                      : result.replay
+                        ? "Replay"
+                        : "Completed"
                 }
               />
               <Facts
                 data={{
                   provider: result.model.provider,
+                  model: result.model.model || "—",
+                  confidence: Math.round(result.profile.confidence * 100) + "%",
                   event: result.event,
                   duplicate: result.duplicate,
                   route: result.route,
-                  retries: result.model.attempts?.length || 0,
+                  "failed attempts": result.model.attempts?.length || 0,
                 }}
               />
               <Link to={"/leads/" + result.id}>
@@ -657,6 +768,24 @@ function System({ s, act }: Row) {
   return (
     <>
       <h1>System & audit</h1>
+      <Panel title="Gemini credential profile">
+        <p>
+          Choose one configured profile for this server session. Hosted access
+          requires separate free-tier verification for that profile and model.
+        </p>
+        <select
+          aria-label="Gemini profile"
+          value={s.providers.find((p: Row) => p.name === "gemini")?.profile}
+          onChange={(e) => act("profile/" + e.target.value)}
+        >
+          {s.profiles.map((p: Row) => (
+            <option key={p.id} value={p.id} disabled={!p.configured}>
+              {p.name}
+              {p.configured ? "" : " · No key"}
+            </option>
+          ))}
+        </select>
+      </Panel>
       <div className="pair">
         <Providers s={s} />
         <Panel title="Environment">
@@ -673,6 +802,28 @@ function System({ s, act }: Row) {
         </Panel>
       </div>
       <Panel title="Integrations">
+        <details>
+          <summary>CRM intake · API setup</summary>
+          <p>
+            Set CRM_INGEST_TOKEN on the server. Send a unique event ID for each
+            enquiry. Use the same ID for retries. The Playground simulator
+            requires no secret.
+          </p>
+          <pre>
+            {"POST /api/v1/ingest/crm\nX-CRM-Token: <server token>\nContent-Type: application/json\n\n" +
+              JSON.stringify(
+                {
+                  event_id: "event-101",
+                  crm_id: "contact-14",
+                  name: "Alex",
+                  email: "alex@example.com",
+                  enquiry: "Need SEO next month",
+                },
+                null,
+                2,
+              )}
+          </pre>
+        </details>
         <Table
           heads={[
             "Name",
@@ -786,6 +937,11 @@ function Evaluation({ s, act }: Row) {
   );
 }
 function App() {
+  const [dark, toggle] = useState(localStorage.getItem("theme") === "dark");
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
   const [s, set] = useState<Row>(),
     [err, error] = useState(""),
     [busy, wait] = useState(false);
@@ -840,6 +996,12 @@ function App() {
             {nav.find(([url]) => path === url)?.[1] || "Lead detail"}
           </b>
           <div className="toolbar">
+            <Link to="/leads" aria-label="Find leads">
+              <Search />
+            </Link>
+            <button aria-label="Switch theme" onClick={() => toggle(!dark)}>
+              {dark ? <Sun /> : <Moon />}
+            </button>
             <Badge
               v={s?.mode === "mock" ? "Mock mode" : s?.mode || "Loading"}
             />

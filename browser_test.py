@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from playwright.sync_api import expect, sync_playwright
 
 
-def smoke(folder):
+def smoke(folder, capture=None):
     os.environ.update(
         LLM_MODE="mock",
         DATABASE_URL="sqlite:///" + (Path(folder) / "browser.db").as_posix(),
@@ -39,6 +39,10 @@ def smoke(folder):
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome", headless=True)
             page = browser.new_page()
+            if capture:
+                capture(page, url)
+                browser.close()
+                return
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url)
@@ -57,6 +61,14 @@ def smoke(folder):
                 ).to_be_visible()
             page.get_by_text("Open lead").click()
             expect(page.get_by_text("Human review", exact=True)).to_be_visible()
+            page.goto(url + "/play")
+            page.get_by_role("button", name="Switch theme").click()
+            expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+            page.get_by_role("button", name="CRM", exact=True).click()
+            page.get_by_label("CRM record ID").fill("sample-501")
+            page.get_by_role("button", name="Run workflow").click()
+            expect(page.get_by_text("Open lead")).to_be_visible()
+            page.get_by_role("button", name="Switch theme").click()
             for width in [1440, 820, 390]:
                 page.set_viewport_size({"width": width, "height": 900})
                 for path, title in [

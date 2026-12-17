@@ -1,10 +1,10 @@
 import re
 from typing import Literal, Protocol
 
-from dotenv import load_dotenv
+from settings import configure
 from pydantic import BaseModel, ConfigDict, Field
 
-load_dotenv()
+configure()
 
 
 class Strict(BaseModel):
@@ -35,11 +35,23 @@ class Website(Event):
     phone: str | None = Field(None, pattern=r"^\+?[\d ()-]{7,25}$")
 
 
+class CRM(Website):
+    crm_id: str = Field(min_length=1, max_length=100)
+
+
+class SimulatedCRM(CRM):
+    simulation: Literal[True] = True
+
+
 class LeadInput(Website):
-    source: Literal["website", "instagram"]
+    source: Literal["website", "instagram", "crm"]
 
 
 def normalize(data):
+    if isinstance(data, CRM):
+        return LeadInput(
+            **data.model_dump(exclude={"crm_id", "simulation"}), source="crm"
+        )
     if isinstance(data, Instagram):
         return LeadInput(
             source="instagram", event_id=data.event_id, enquiry=data.message.text
