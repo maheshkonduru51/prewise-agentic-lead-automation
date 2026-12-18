@@ -619,47 +619,6 @@ function Detail({ refresh }: { refresh: () => void }) {
     </>
   );
 }
-function ConnectSource({ close, refresh }: Row) {
-  const [source, setSource] = useState("website");
-  const [fields, setFields] = useState<Row>({});
-  const [secrets, setSecrets] = useState<Row>({});
-  const [notice, setNotice] = useState("");
-  const definitions: Record<string, string[]> = {
-    website: ["name","domain","form_name","endpoint","auth","origins","success_url"],
-    instagram: ["app_id","business_id","page_id","callback","permissions"],
-    crm: ["name","base_url","auth","webhook_url","record_mapping","field_mapping"],
-  };
-  const secretFields: Record<string, string[]> = { website: ["token"], instagram: ["app_secret","access_token","verify_token"], crm: ["token"] };
-  useEffect(() => {
-    setFields({}); setSecrets({}); setNotice("");
-    api("source-setup/" + source).then((r) => setFields(r.fields || {})).catch((e) => setNotice(String(e)));
-  }, [source]);
-  async function save() {
-    try {
-      const r = await api("source-setup/" + source, { fields, secrets });
-      setSecrets({}); setNotice(r.status + " · " + r.detail); refresh();
-    } catch (e) { setNotice(String(e)); }
-  }
-  const endpoints: Record<string,string> = { website:"/api/v1/ingest/website", instagram:"/api/v1/integrations/instagram/webhook", crm:"/api/v1/ingest/crm" };
-  return <Panel title="Connect Source">
-    <p>Configure server-side intake. Credentials stay on the server. A verified inbound event establishes connection status.</p>
-    <select aria-label="Connection source" value={source} onChange={(e) => setSource(e.target.value)}>
-      <option value="website">Connect Website</option><option value="instagram">Connect Instagram</option><option value="crm">Connect CRM</option>
-    </select>
-    <p>Endpoint · {location.origin}{endpoints[source]}</p>
-    {definitions[source].map((key) => <label key={key}>{key.replaceAll("_"," ")}
-      <input value={fields[key] || ""} onChange={(e) => setFields({ ...fields, [key]: e.target.value })} />
-    </label>)}
-    {secretFields[source].map((key) => <label key={key}>{key.replaceAll("_"," ")} · server secret
-      <input type="password" autoComplete="new-password" value={secrets[key] || ""} onChange={(e) => setSecrets({ ...secrets, [key]: e.target.value })} />
-    </label>)}
-    <button className="primary" onClick={save}>Save configuration</button>
-    <button onClick={async () => { try { const r = await api("source-setup/" + source); setNotice("Saved configuration loaded · " + Object.values(r.secrets_configured).filter(Boolean).length + " server credentials configured. Verify using an authenticated inbound event."); } catch (e) { setNotice(String(e)); } }}>Check configuration</button>
-    <button onClick={close}>Close</button>
-    {notice && <p role="status">{notice}</p>}
-    <details><summary>Integration example</summary><pre>{JSON.stringify({event_id:"example-104",name:"Alex",email:"alex@example.com",enquiry:"Need SEO",consent:true},null,2)}</pre><p>Send server-side with the configured token header. Instagram requires Meta webhook verification and signature validation.</p></details>
-  </Panel>;
-}
 function PlayPage({ s, refresh }: Row) {
   const stages = [
     "Capture",
@@ -674,7 +633,6 @@ function PlayPage({ s, refresh }: Row) {
   const [progress, track] = useState<Row>({});
   const [source, setSource] = useState("all");
   const [statusFilter, setStatusFilter] = useState("All statuses");
-  const [connect, setConnect] = useState(false);
   const queue: Row[] = s.incoming_queue.filter((item: Row) => (source === "all" || item.source === source) && (statusFilter === "All statuses" || item.status === statusFilter));
   const [c, choose] = useState(queue[0] || s.incoming_queue[0]),
     [busy, wait] = useState(false),
@@ -795,9 +753,7 @@ function PlayPage({ s, refresh }: Row) {
               {["all","website","instagram","crm"].map((v) => <button className={source === v ? "active" : ""} key={v} onClick={() => setSource(v)}>
                 {v === "all" ? "All Sources" : v === "crm" ? "CRM" : v[0].toUpperCase() + v.slice(1)}
               </button>)}
-              <button onClick={() => setConnect(!connect)}>Connect Source</button>
             </div>
-            {connect && <ConnectSource close={() => setConnect(false)} refresh={refresh} />}
             <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               {["All statuses","Pending","Processed","In Review","Failed","Resolved"].map(v => <option key={v}>{v}</option>)}
             </select>
@@ -917,12 +873,6 @@ function PlayPage({ s, refresh }: Row) {
 }
 
 function ReviewerPlay({ s, refresh }: Row) {
-  const [connections, setConnections] = useState<Record<string, boolean>>(() => {
-    try { return JSON.parse(sessionStorage.getItem("prewise-sim-sources") || "null") || {website:true, instagram:true, crm:true}; }
-    catch { return {website:true, instagram:true, crm:true}; }
-  });
-  const [connectSource, setConnectSource] = useState("website");
-  const [showConnect, setShowConnect] = useState(false);
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [source, setSource] = useState("all");
   const [selected, select] = useState("hot");
@@ -932,13 +882,8 @@ function ReviewerPlay({ s, refresh }: Row) {
   const [err, error] = useState("");
   const queue: Row[] = s.incoming_queue.filter((a: Row) => (source === "all" || a.source === source) && (statusFilter === "All statuses" || a.status === statusFilter));
   const current = queue.find(a => a.id === selected) || queue[0];
-  function toggleConnection() {
-    const next = {...connections, [connectSource]: !connections[connectSource]};
-    setConnections(next);
-    sessionStorage.setItem("prewise-sim-sources", JSON.stringify(next));
-  }
   async function run() {
-    if (!current || !connections[current.source]) return;
+    if (!current) return;
     wait(true); error(""); setResult(undefined); setStage("Capture");
     let timer: ReturnType<typeof setInterval> | undefined;
     try {
@@ -959,32 +904,12 @@ function ReviewerPlay({ s, refresh }: Row) {
     </div>
     <div className="pair"><Panel title="Incoming enquiry">
       <div className="toolbar sourceTabs">{["all","website","instagram","crm"].map(v => <button key={v} disabled={busy} className={source===v ? "active":""} onClick={() => {setSource(v); select(s.incoming_queue.find((a: Row) => v==="all" || a.source===v)?.id); setResult(undefined);}}>{v==="all" ? "All Sources" : v==="crm" ? "CRM" : v[0].toUpperCase()+v.slice(1)}</button>)}</div>
-      <button disabled={busy} onClick={() => setShowConnect(!showConnect)}>Connect Source</button>
-      {showConnect && <div className="sourceSetupCard">
-        <h2>Connect Source</h2>
-        <p>Choose a source to view its connection requirements.</p>
-        <label>Source<select value={connectSource} onChange={e => setConnectSource(e.target.value)}>
-          <option value="website">Website</option><option value="instagram">Instagram</option><option value="crm">CRM</option>
-        </select></label>
-        <h3>Live connection requirements</h3>
-        <ul>{({
-          website: ["Website form URL and allowed origin", "WEBSITE_INGEST_TOKEN for server authentication", "Configure the form to send consent and a unique event ID"],
-          instagram: ["Meta app ID and Instagram business account ID", "META_APP_SECRET and META_VERIFY_TOKEN", "Configure the Meta webhook callback and subscribe to messages"],
-          crm: ["CRM endpoint and field mapping", "CRM_INGEST_TOKEN for authenticated inbound requests", "Configure the CRM webhook to send a unique event ID"]
-        } as Record<string,string[]>)[connectSource].map(item => <li key={item}>{item}</li>)}</ul>
-        <p>Set credentials in the Vercel project’s server-side environment variables and redeploy. Never enter keys into the public demo. A verified inbound event confirms the live connection.</p>
-        <h3>Demo simulator</h3>
-        <p role="status">{connectSource === "instagram" ? "Instagram" : connectSource.toUpperCase()} · {connections[connectSource] ? "Simulator connected" : "Simulator disconnected"}</p>
-        <button className="primary" disabled={busy} onClick={toggleConnection}>{connections[connectSource] ? "Disconnect" : "Connect"} {connectSource === "instagram" ? "Instagram" : connectSource.toUpperCase()} simulator</button>
-        <button onClick={() => setShowConnect(false)}>Close</button>
-      </div>}
       <label>Status<select value={statusFilter} onChange={e => {setStatusFilter(e.target.value); setResult(undefined);}}>
         {["All statuses","Pending","Processed","In Review","Failed"].map(v => <option key={v}>{v}</option>)}
       </select></label>
       <Table heads={["Ticket number","Source","Status",""]} rows={queue.map(a => [a.title,a.source,<Badge v={a.status}/>,<button disabled={busy} onClick={() => {select(a.id);setResult(undefined);error("");}}>Select {a.title}</button>])}/>
       {current && <><p>Selected ticket · {current.title} · {current.source}</p><label>Message<textarea readOnly value={current.text}/></label>
-      {!connections[current.source] && <p>Connect this source simulator to run the ticket.</p>}
-      <button className="primary" disabled={busy || !connections[current.source]} onClick={run}><Play/> {busy ? "Processing…" : "Run workflow"}</button></>}
+      <button className="primary" disabled={busy} onClick={run}><Play/> {busy ? "Processing…" : "Run workflow"}</button></>}
     </Panel><Panel title="Execution trace">
       {err && <p role="alert">{err}</p>}
       {result ? <><div className="decisionCard"><strong>{result.score.points}<small> / 100</small></strong><Badge v={result.score.category}/></div>

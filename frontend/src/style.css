@@ -445,26 +445,3 @@ summary {
   }
 }
 .inboxTable { max-height: 320px; overflow: auto; }
-.sourceSetupCard {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid #526783;
-  border-radius: 12px;
-}
-.sourceSetupCard label,
-.sourceSetupCard select {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-.sourceSetupCard h2,
-.sourceSetupCard h3,
-.sourceSetupCard p,
-.sourceSetupCard li {
-  overflow-wrap: anywhere;
-}
