@@ -16,7 +16,19 @@ from sqlalchemy.engine import make_url
 
 configure()
 Base = declarative_base()
-url = make_url((os.getenv("DATABASE_URL") or "sqlite:///prewise.db").replace("postgresql://", "postgresql+psycopg://", 1))
+mode = os.getenv("LLM_MODE", "live").strip().lower()
+if mode not in {"live", "mock"}:
+    raise RuntimeError("LLM_MODE must be either 'live' or 'mock'.")
+if os.getenv("PREWISE_ENV", "").strip().lower() in {"prod", "production"} and mode != "live":
+    raise RuntimeError("Production runtime requires LLM_MODE=live.")
+database_url = os.getenv("DATABASE_URL")
+if not database_url:
+    if mode == "live":
+        raise RuntimeError("DATABASE_URL is required in LIVE mode; SQLite fallback is disabled.")
+    database_url = "sqlite:///prewise.db"
+url = make_url(database_url.replace("postgresql://", "postgresql+psycopg://", 1))
+if mode == "live" and url.drivername.startswith("sqlite"):
+    raise RuntimeError("SQLite is reserved for explicit offline/mock mode.")
 if (url.host or "").endswith(".supabase.com") and url.query.get("sslmode") not in ("verify-ca", "verify-full"):
     url = url.update_query_dict({"sslmode": "require"})
 engine = create_engine(

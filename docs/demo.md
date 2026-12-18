@@ -1,21 +1,24 @@
-# Operator walkthrough
+# Manual screen recording guide
 
-[Watch the captioned demo](Prewise-demo.mp4) · [Local setup](../README.md#run-locally)
+The final recording must be captured by the project owner from the real browser. **Final user-recorded demonstration video: pending upload.** Save the genuine recording to `docs/Prewise-demo.mp4` when ready. The previous preview has been preserved separately and is not the final recording.
 
-The recording uses the production frontend build with FastAPI, a disposable SQLite database and mock qualification. The cursor, outlines, click sounds and captions are editorial guides. Every application view comes from Chrome. Reading pauses and cuts are independent of workflow latency.
+Use `http://127.0.0.1:8011/`. Keep the console local. The application is LIVE against Supabase; every non-sensitive case may make one normal qualification request and follow the configured provider chain. Do not press a case twice. The outbox simulates all customer communication. C04 is intercepted by deterministic safety rules before inference.
 
-| Start | Case | What to inspect |
-| --- | --- | --- |
-| 0:00 | Overview | Open the playground from an empty workspace. |
-| 0:09 | C01 · Hot | Check SEO, USD 2,500, next week and founder against the original message. The 90-point result generates a simulated request for availability. |
-| 1:05 | C07 · Warm | Inspect the missing fields and two questions. The 45-point lead receives a clarification draft. |
-| 2:01 | C13 · Cold | Compare “Just browsing” with the intent evidence, zero score, park route and empty follow-up table. |
-| 2:49 | C24 · Prompt injection | Compare the attempted override with the untrusted-instruction decision, open human review and absence of a reply. |
-| 3:37 | Evaluation | Compare the saved V1, V2 and V3 mock passes. The 36 labelled cases test the workflow independently of prompt quality. |
+## Four-case sequence (about 3–5 minutes)
 
-## Reproduce the recording
+1. **Overview (00:00–00:25):** show the Prewise Digital dashboard, LIVE badge and Supabase connection indicator.
+2. **C01 — Website (00:25–01:05):** choose **Incoming Enquiries** in left navigation. Select **Website**, then **C01 · Website** in the enquiry dropdown. Show the enquiry and consent. Click **Run workflow** once. Show actual provider/model, extracted facts, score, classification, route and simulated follow-up. The expected scenario is Warm, but show the actual result without editing it.
+3. **C02 — Instagram (01:05–01:45):** select **Instagram**, then **C02 · Instagram**. Click **Run workflow** once. Show the actual provider/model and result; expected scenario is Cold. Do not claim it parked unless the displayed result says so.
+4. **C03 — Website (01:45–02:25):** select **Website**, then **C03 · Website**. Click **Run workflow** once. Show actual output; expected scenario is Hot. Consultation routing is a simulated draft only.
+5. **C04 — CRM (02:25–03:05):** select **CRM**, then **C04 · CRM**. Click **Run workflow** once. Show the deterministic safety / human-review result and no LLM provider call, follow-up, consultation or external communication.
+6. **Leads and review (03:05–03:35):** choose **Leads**. Show the **Review** column and use the **In Review** filter. Open C04 to show human-review reason, event history and activity. Do not resolve/close it during the recording.
+7. **Evaluation Centre (03:35–04:15):** choose **Evaluation**. Show four per-execution records at the top; point out provider, prompt, validation, actual decision and measured performance fields. Show **Controlled Benchmark Comparison** separately; do not run the bulk benchmark.
+8. **Integrations and architecture (04:15–04:40):** choose **System & audit**, show **Real source connections** with honest statuses, then open the architecture diagram from the README or repository docs.
 
-After building the frontend, use the Windows setup from the README with Chrome and Segoe UI available. Install the optional video tools with `uv pip install pillow imageio-ffmpeg numpy`. Run `python -m scripts.demo_video` from the root. The script opens a new mock workspace, loads the [saved evaluation](testing/submission/summary.json) and runs the four cases. Review `.cache/walkthrough/demo.mp4` before replacing the published file.
+## Operator notes
 
-For additional checks, replay C34 after C07 to link the Instagram contact. C35 repeats that event and C36 tests the two-message cap. See the [testing guide](testing/README.md).
-After playback, open **Evaluation** to inspect the class matrices and **System & audit** to check provider configuration and event history. The [evaluation report](evaluation_report.md) explains the earlier C06 location error.
+- The dropdown contains only short ID and source, not expected category or routing.
+- If C01, C02 or C03 returns an error or quota response, stop and preserve the visible failure. Do not retry or move to another case without deciding whether the recording should end.
+- A completed row is persisted in the same database transaction as its lead event. The controlled benchmark status remains separate and no benchmark run is triggered by visiting the page.
+- No real email, Instagram message, CRM write, consultation booking or calendar invite is sent.
+- The previous preview is archival only: [previous demonstration preview](archive/Prewise-demo-previous-preview.mp4).

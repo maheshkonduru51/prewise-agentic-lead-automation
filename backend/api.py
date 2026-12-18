@@ -1,12 +1,15 @@
 import json
+import hashlib
+import hmac
 import os
 import time
+from collections import Counter
 from collections import defaultdict, deque
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -22,20 +25,40 @@ from backend.db import (
     Session,
     engine,
 )
-from backend.domain import CRM, SimulatedCRM, Instagram, Website, edges
+from backend.domain import (
+    CRM,
+    Instagram,
+    SimulatedCRM,
+    SimulatedInstagram,
+    SimulatedWebsite,
+    Website,
+    edges,
+)
+from backend.recording_cases import public_recording_queue
 import secrets
-from fastapi import Header
 from backend.progress import request_id, stage, states
 from backend.providers import health as provider_health
 from backend.providers import profiles
 from backend.workflow import dispatch, ingest, lock, move, register_stop, ensure_review
 
 app = FastAPI(title="Prewise Digital")
+def website_allowed_origins():
+    return [
+        value.strip().rstrip("/")
+        for value in os.getenv("WEBSITE_ALLOWED_ORIGINS", "").split(",")
+        if value.strip()
+    ]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("UI_ORIGIN", "http://localhost:5173")],
+    allow_origins=list(
+        dict.fromkeys(
+            [os.getenv("UI_ORIGIN", "http://localhost:5173"), *website_allowed_origins()]
+        )
+    ),
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-Workflow"],
+    allow_headers=["Content-Type", "X-Workflow", "X-Website-Token", "X-CRM-Token", "X-Hub-Signature-256"],
 )
 
 
@@ -48,12 +71,33 @@ async def progress(key: str):
 def health():
     with Session() as s:
         s.execute(text("select id from leads limit 1"))
-    return {"database": engine.dialect.name, "status": "ok"}
+    host = engine.url.host or ""
+    target = "Supabase PostgreSQL" if host.endswith(".supabase.com") else engine.dialect.name
+    return {
+        "database": engine.dialect.name,
+        "database_target": target,
+        "database_status": "connected",
+        "mode": os.getenv("LLM_MODE", "live"),
+        "status": "ok",
+    }
 
 
 @app.post("/api/v1/ingest/website")
-def website(data: Website):
-    return ingest(data)
+def website(data: Website, x_website_token: str = Header(default="")):
+    if os.getenv("LLM_MODE", "live") == "live":
+        token = os.getenv("WEBSITE_INGEST_TOKEN", "")
+        if not token:
+            raise HTTPException(503, "Website intake is not configured")
+        if not secrets.compare_digest(token.encode(), x_website_token.encode()):
+            raise HTTPException(401, "Invalid website intake token")
+        if data.consent is not True:
+            raise HTTPException(422, "Website enquiries require contact consent")
+    return ingest(data, version="v3_1")
+
+
+@app.post("/api/v1/ingest/website-simulated")
+def website_sample(data: SimulatedWebsite):
+    return ingest(data, version="v3_1")
 
 
 @app.post("/api/v1/ingest/crm")
@@ -70,26 +114,82 @@ def crm(data: dict, x_crm_token: str = Header(default="")):
         parsed = CRM.model_validate(data)
     except (ValueError, AttributeError, TypeError):
         raise HTTPException(422, "Invalid CRM payload or mapping")
-    return ingest(parsed)
+    return ingest(parsed, version="v3_1")
 
 
 @app.post("/api/v1/profile/{profile}")
 def select_profile(profile: str):
     with lock:
-        if profile not in [p["id"] for p in profiles() if p["configured"]]:
-            raise HTTPException(409, "Profile has no configured credential")
+        if profile not in [
+            p["id"]
+            for p in profiles()
+            if p.get("eligible", p.get("configured", False))
+        ]:
+            raise HTTPException(409, "Profile is not currently eligible for live use")
         os.environ["GEMINI_ACTIVE_PROFILE"] = profile
         return {"profile": profile}
 
 
 @app.post("/api/v1/ingest/crm-simulated")
 def crm_sample(data: SimulatedCRM):
-    return ingest(data)
+    return ingest(data, version="v3_1")
 
 
 @app.post("/api/v1/ingest/instagram-simulated")
-def instagram(data: Instagram):
-    return ingest(data)
+def instagram(data: SimulatedInstagram):
+    return ingest(data, version="v3_1")
+
+
+@app.get("/api/v1/integrations/instagram/webhook")
+def instagram_webhook_verify(request: Request):
+    verify_token = os.getenv("META_VERIFY_TOKEN", "")
+    mode = request.query_params.get("hub.mode", "")
+    supplied = request.query_params.get("hub.verify_token", "")
+    challenge = request.query_params.get("hub.challenge", "")
+    if not verify_token:
+        raise HTTPException(503, "Instagram webhook verification is not configured")
+    if mode != "subscribe" or not secrets.compare_digest(
+        verify_token.encode(), supplied.encode()
+    ):
+        raise HTTPException(403, "Instagram webhook verification failed")
+    return PlainTextResponse(challenge)
+
+
+@app.post("/api/v1/integrations/instagram/webhook")
+async def instagram_webhook(request: Request):
+    secret = os.getenv("META_APP_SECRET", "")
+    if not secret:
+        raise HTTPException(503, "Instagram webhook signature validation is not configured")
+    body = await request.body()
+    signature = request.headers.get("x-hub-signature-256", "")
+    expected_signature = "sha256=" + hmac.new(
+        secret.encode(), body, hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(expected_signature, signature):
+        raise HTTPException(401, "Invalid Instagram webhook signature")
+    try:
+        payload_data = json.loads(body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise HTTPException(422, "Invalid Instagram webhook payload")
+    processed = 0
+    for entry in payload_data.get("entry", []):
+        for item in entry.get("messaging", []):
+            message = item.get("message") or {}
+            sender = (item.get("sender") or {}).get("id")
+            text = message.get("text")
+            message_id = message.get("mid")
+            if message.get("is_echo") or not sender or not text or not message_id:
+                continue
+            ingest(
+                Instagram(
+                    event_id="meta:" + message_id,
+                    sender=str(sender),
+                    message={"text": text},
+                ),
+                version="v3_1",
+            )
+            processed += 1
+    return {"status": "accepted", "processed_messages": processed}
 
 
 hits = defaultdict(deque)
@@ -102,7 +202,7 @@ async def guard(request, call_next):
         if origin and origin not in (
             str(request.base_url).rstrip("/"),
             os.getenv("UI_ORIGIN", "http://localhost:5173"),
-        ):
+        ) and origin not in website_allowed_origins():
             return JSONResponse({"detail": "Origin rejected"}, 403)
         key = request.headers.get("x-workflow", "")
         if len(key) == 36:
@@ -180,75 +280,102 @@ def state():
         ]
         events = rows(Receipt)
         integrations = []
-        for name, kind, secret, setup in [
-            ("website", "Simulator", "", "Use the enquiry form"),
-            (
-                "crm",
-                "Inbound API",
-                "CRM_INGEST_TOKEN",
-                "POST /api/v1/ingest/crm with X-CRM-Token",
-            ),
-            ("instagram", "Simulator", "", "Use the DM playground"),
-            (
-                "Meta",
-                "Webhook",
-                "META_APP_SECRET",
-                "Configure token, signature and app permissions",
-            ),
-            (
-                "Google Forms",
-                "Apps Script",
-                "FORMS_SECRET",
-                "Sign a submission via Apps Script",
-            ),
-            (
-                "Telegram",
-                "Bot",
-                "TELEGRAM_TOKEN",
-                "Register a bot and verify webhook secret",
-            ),
-            (
-                "Website webhook",
-                "Webhook",
-                "WEBSITE_SECRET",
-                "Verify signed requests before normalizing",
-            ),
-            (
-                "External CRM",
-                "Destination",
-                "-",
-                "Select an approved CRM and implement upsert",
-            ),
-        ]:
-            latest = next(
-                (
-                    e.created
-                    for e in events
-                    if e.data["source"] == name
-                    and e.result
-                    and not e.raw.get("simulation")
-                ),
-                None,
-            )
+        for name in sorted({(event.data or {}).get("source", "unknown") for event in events}):
+            latest_event = next((event for event in events if (event.data or {}).get("source") == name and event.result), None)
             integrations.append(
                 dict(
                     name=name,
-                    type=kind,
-                    configured=not secret or bool(os.getenv(secret)),
-                    state=("enabled" if os.getenv(secret) else "disabled")
-                    if name == "crm"
-                    else "interface only"
-                    if secret
-                    else "available",
-                    last=latest,
-                    setup=setup,
+                    type="Synthetic demonstration" if latest_event and latest_event.raw.get("simulation") else "Inbound event",
+                    configured=None,
+                    state="Simulated event received" if latest_event and latest_event.raw.get("simulation") else "Event received" if latest_event else "No completed event",
+                    last=latest_event.created if latest_event else None,
+                    setup="See Source connections for configuration status",
                 )
             )
-        report = s.query(Evaluation).order_by(Evaluation.id.desc()).first()
+        website_parts = [bool(os.getenv("WEBSITE_INGEST_TOKEN")), bool(website_allowed_origins())]
+        instagram_parts = [bool(os.getenv("META_VERIFY_TOKEN")), bool(os.getenv("META_APP_SECRET")), bool(os.getenv("META_ACCESS_TOKEN")), bool(os.getenv("META_APP_ID"))]
+        website_verified = any((event.data or {}).get("source") == "website" and event.result and not event.raw.get("simulation") for event in events)
+        instagram_verified = any((event.data or {}).get("source") == "instagram" and event.result and not event.raw.get("simulation") for event in events)
+        crm_verified = any((event.data or {}).get("source") == "crm" and event.result and not event.raw.get("simulation") for event in events)
+        website_status = "Connected" if all(website_parts) and website_verified else "Configured" if all(website_parts) else "Configuration incomplete" if any(website_parts) else "Not configured"
+        instagram_status = "Connected" if all(instagram_parts) and instagram_verified else "Configured" if all(instagram_parts) else "Configuration incomplete" if any(instagram_parts) else "Not configured"
+        source_connections = [
+            {
+                "source": "Website",
+                "status": website_status,
+                "detail": "Server-side token and allowed origins are present; end-to-end website handshake not verified" if website_status == "Configured" else "Requires server-side WEBSITE_INGEST_TOKEN and WEBSITE_ALLOWED_ORIGINS",
+                "endpoint": "POST /api/v1/ingest/website",
+            },
+            {
+                "source": "Instagram",
+                "status": instagram_status,
+                "detail": "Required server-side values are present; Meta webhook subscription still needs independent verification" if instagram_status == "Configured" else "Requires META_APP_ID, META_VERIFY_TOKEN, META_APP_SECRET and META_ACCESS_TOKEN",
+                "endpoint": "GET/POST /api/v1/integrations/instagram/webhook",
+            },
+            {
+                "source": "CRM",
+                "status": "Connected" if os.getenv("CRM_INGEST_TOKEN") and crm_verified else "Configured" if os.getenv("CRM_INGEST_TOKEN") else "Not configured",
+                "detail": "Inbound CRM authentication is configured; outbound CRM upsert adapter is not implemented" if os.getenv("CRM_INGEST_TOKEN") else "Requires server-side CRM_INGEST_TOKEN; inbound endpoint only",
+                "endpoint": "POST /api/v1/ingest/crm",
+            },
+        ]
+        evaluation_rows = [
+            {**item.report, "timestamp": item.created}
+            for item in rows(Evaluation)
+            if isinstance(item.report, dict)
+            and item.report.get("record_type") == "workflow_execution"
+        ]
+        # Preserve visibility of the historic live executions whose original
+        # evaluation rows predate per-execution records.
+        recorded_events = {item.get("event_id") for item in evaluation_rows}
+        for event in events:
+            event_id = (event.raw or {}).get("event_id")
+            if not event.result or event_id in recorded_events:
+                continue
+            if event_id not in {"C01", "C07", "C13", "C24"}:
+                continue
+            model = event.result.get("model") or {}
+            evaluation_rows.append(
+                {
+                    "record_type": "workflow_execution",
+                    "execution_id": model.get("execution_id") or f"historical-{event_id}",
+                    "event_id": event_id,
+                    "timestamp": event.created,
+                    "source": event.data.get("source"),
+                    "provider": model.get("provider", "unknown"),
+                    "model": model.get("model"),
+                    "prompt": model.get("prompt"),
+                    "extraction": event.result.get("extraction"),
+                    "schema_valid": True,
+                    "score": event.result.get("score"),
+                    "confidence": (event.result.get("score") or {}).get("confidence"),
+                    "route": event.result.get("route"),
+                    "status": event.result.get("status"),
+                    "latency_ms": model.get("latency_ms"),
+                    "tokens": model.get("tokens"),
+                    "fallbacks": model.get("attempts", []),
+                    "persistence": "historical receipt",
+                    "review_state": "review" if event.result.get("route") == "review" else "not required",
+                }
+            )
+        review_rows = rows(Review)
+        review_by_lead = {}
+        for review in review_rows:
+            prior = review_by_lead.get(review.lead_id)
+            if prior is None or (prior.get("resolution") and not review.resolution):
+                review_by_lead[review.lead_id] = {"reason": review.reason, "resolution": review.resolution}
+        for lead in leads:
+            lead["review"] = review_by_lead.get(lead["id"], {"reason": None, "resolution": "Not required"})
+        benchmark_rows = [
+            item for item in rows(Evaluation)
+            if not isinstance(item.report, dict) or item.report.get("record_type") != "workflow_execution"
+        ]
+        report = benchmark_rows[0].report if benchmark_rows else None
         return dict(
             leads=leads,
-            mode=os.getenv("LLM_MODE", "mock"),
-            database=health()["database"],
+            mode=os.getenv("LLM_MODE", "live"),
+            database=health()["database_target"],
+            database_status="connected",
             providers=provider_health(),
             profiles=profiles(),
             activity=[fields(a, "lead_id", "detail") for a in rows(Activity)[:50]],
@@ -264,10 +391,35 @@ def state():
             errors=[fields(a, "event_id", "kind", "state") for a in rows(Error)],
             pending=[e.id for e in events if not e.result],
             messages=s.query(Outbox).filter_by(state="simulated").count(),
-            cases=cases(),
+            incoming_queue=public_recording_queue(),
+            review_counts={
+                "open": sum(1 for item in review_by_lead.values() if not item.get("resolution")),
+                "resolved": sum(1 for item in review_by_lead.values() if item.get("resolution")),
+            },
+            evaluation_records=evaluation_rows,
             integrations=integrations,
-            report=report.report if report else None,
+            source_connections=source_connections,
+            report=report,
         )
+
+
+@app.get("/api/v1/evaluation/benchmark")
+def benchmark_metadata():
+    # The labelled fixtures are only exposed by this explicit benchmark route,
+    # never as part of the operational incoming-enquiry state.
+    data = cases()
+    with Session() as s:
+        completed = s.query(Evaluation).all()
+    return {
+        "case_count": len(data),
+        "groups": dict(Counter(item.get("group", "Unlabelled") for item in data)),
+        "prompts": ["v1", "v2", "v3"],
+        "mode": os.getenv("LLM_MODE", "live"),
+        "last_report_available": any(
+            bool(row.report) and row.report.get("record_type") != "workflow_execution"
+            for row in completed
+        ),
+    }
 
 
 @app.get("/api/v1/leads/{lid}")
@@ -339,8 +491,11 @@ def update(lid: int, action: str):
             if action == "HANDED_OVER":
                 ensure_review(s, lid, "Operator requested")
             elif action == "CLOSED":
-                for a in s.query(Review).filter_by(lead_id=lid, resolution=None):
+                open_reviews = s.query(Review).filter_by(lead_id=lid, resolution=None).all()
+                for a in open_reviews:
                     a.resolution = action
+                if open_reviews:
+                    s.add(Activity(lead_id=lid, detail="Human review resolved by operator · lead closed"))
             return {"status": l.status}
     # Commit the rejection evidence before returning the conflict.
     raise HTTPException(409, "Illegal action")
@@ -397,6 +552,6 @@ def retry(eid: int):
 def evaluate_mock():
     from scripts.evaluate import run
 
-    if os.getenv("LLM_MODE", "mock") != "mock":
+    if os.getenv("LLM_MODE", "live") != "mock":
         raise HTTPException(403, "Live evaluations require CLI approval")
     return run()

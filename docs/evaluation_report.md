@@ -47,3 +47,13 @@ Mock SQLite results in test_c28.py were 9 passed and 0 failed. The full suite in
 ## C29 sensitive language
 
 [Original fixture validation](testing/c29.md) matched all five labelled fields, COLD, review, silent handling and both first-event identity flags. Observed score was 0/100 with 40% extraction and decision confidence. Replay and prior opt-out passed. Two targeted tests and all 160 suite tests passed with zero failures.
+
+## Controlled live multi-provider demonstration
+
+[The 18 December 2026 report](testing/live/multi_provider_demo_2026-12-18.md) records one live workflow each for C01, C07 and C13, all successful on the Groq Free Plan, plus C24's deterministic pre-inference handover with zero LLM calls. The run used isolated SQLite, V3.1 and simulated actions. Groq succeeded first, so no Gemini or Ollama inference occurred. This small demonstration is not a general accuracy evaluation. The complete Python suite passed 162 tests.
+
+## Supabase live-runtime activation
+
+The normal local launch now defaults to LIVE and requires Supabase PostgreSQL. On 18 December, read-only checks returned HTTP 200 for the frontend and health endpoints; health reported live mode and connected Supabase PostgreSQL. The application state exposed four preserved synthetic demonstration records and the configured provider sequence. No inference or persistence write was performed as part of this activation check. The latest full Python regression suite for the current code passed 165 tests; TypeScript and Vite build passed.
+
+No additional live dataset evaluation was run. The Groq Limits page showed the model's configured caps (10 RPM, 100 requests/day, 8K TPM, 200K tokens/day), not remaining allowance. The user confirmed free quota was available, but exact remaining capacity for a full run with sequential fallbacks could not be established from the account dashboard. Thus the only live performance observations remain C01/C07/C13 and the deterministic C24 check documented above. The offline mock confusion matrices and exact-match rates must not be interpreted as model performance.

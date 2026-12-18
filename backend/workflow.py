@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import time
+from uuid import uuid4
 from collections import Counter
 from contextlib import contextmanager
 from threading import RLock
@@ -11,9 +12,10 @@ from fastapi import HTTPException
 from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend.db import Activity, Audit, Error, Lead, Outbox, Receipt, Review, Session
+from backend.db import Activity, Audit, Error, Evaluation, Lead, Outbox, Receipt, Review, Session
 from backend.domain import LeadInput, Qualification, contacts, normalize, transition
 from backend.progress import stage
+from backend.progress import request_id
 from backend.intent import assess
 from backend.db import QualificationRecord, FollowUp, Integration
 from backend.rules import R, enrich, evidence, safety, score, needs_review
@@ -240,14 +242,12 @@ def process(s, r, manager, version, retry):
     else:
         try:
             q, meta = manager.qualify(x, version)
-        except Exception:
-            q, meta = (
-                None,
-                dict(
-                    provider="unavailable",
-                    prompt=version,
-                    attempts=[["manager", "error"]],
-                ),
+        except Exception as exc:
+            q = None
+            meta = getattr(
+                exc,
+                "metadata",
+                dict(provider="unavailable", prompt=version, attempts=[]),
             )
     failed = q is None
     q = enrich(q or Qualification(confidence=0), x)
@@ -255,6 +255,8 @@ def process(s, r, manager, version, retry):
     event_profile = q.model_dump()
     if x.name:
         event_profile["name"] = x.name
+    if x.company:
+        event_profile["company"] = x.company
     l.profile = merge_profile(l.profile, event_profile)
     submitted_name = name_key(event_profile.get("name"))
     name_conflict = bool(
@@ -376,6 +378,7 @@ def process(s, r, manager, version, retry):
         decision["explanation"] += " " + warning
         s.add(Activity(lead_id=l.id, detail=f"Event #{r.id}: {warning}"))
     result = dict(
+        execution_id=request_id.get() or str(uuid4()),
         decision=decision,
         id=l.id,
         source=x.source,
@@ -390,30 +393,80 @@ def process(s, r, manager, version, retry):
         model=meta,
         reason=reason,
     )
+    from backend.recording_cases import assess_recording_case, expected_for_event
+
+    recording_case = expected_for_event(x.event_id)
+    recording_assessment = assess_recording_case(recording_case, result)
+    if recording_assessment:
+        result["recording_assessment"] = recording_assessment
+    if meta.get("mode") == "live":
+        meta.setdefault("execution_id", result["execution_id"])
     if version in ("v3", "v3_1"):
         from backend.qualification_v3 import extraction
 
         result["extraction"] = extraction(q)
     r.result = result
     s.add(QualificationRecord(event_id=r.id, profile=event_profile, model=meta))
-    channel = "crm-simulated" if r.raw.get("simulation") else x.source
+    channel = x.source + "-simulated" if r.raw.get("simulation") else x.source
     connection = s.query(Integration).filter_by(source=channel).first()
     if not connection:
         connection = Integration(source=channel)
         s.add(connection)
     connection.last_event_id = r.id
     s.add(Audit(event_id=r.id, detail=result))
+    s.add(
+        Evaluation(
+            report={
+                "record_type": "workflow_execution",
+                "event_record_id": r.id,
+                "execution_id": result["execution_id"],
+                "source_event_id": x.event_id,
+                "event_id": x.event_id,
+                "source": x.source,
+                "mode": os.getenv("LLM_MODE", "live"),
+                "provider": meta.get("provider"),
+                "model": meta.get("model"),
+                "profile": meta.get("profile"),
+                "prompt": meta.get("prompt"),
+                "extraction": result.get("extraction", event_profile),
+                "schema_valid": not failed,
+                "score": result["score"],
+                "confidence": decision.get("decision_confidence", q.confidence),
+                "reason": decision.get("explanation"),
+                "route": route,
+                "status": l.status,
+                "outcome": (
+                    "Human review"
+                    if route == "review"
+                    else "Simulated consultation"
+                    if route == "consult"
+                    else "Simulated follow-up"
+                    if route == "follow-up"
+                    else "Parked"
+                    if route == "park"
+                    else "Suppressed"
+                    if route == "suppress"
+                    else route
+                ),
+                "latency_ms": meta.get("latency_ms"),
+                "input_tokens": meta.get("input_tokens"),
+                "output_tokens": meta.get("output_tokens"),
+                "total_tokens": meta.get("total_tokens", meta.get("tokens")),
+                "fallbacks": meta.get("attempts", []),
+                "review_state": "In review" if route == "review" else "Not required",
+                "recording_assessment": recording_assessment,
+                "persistence": "Stored with lead event transaction",
+            }
+        )
+    )
     return result
 
 
 def ingest(data, factory=Session, manager=None, version="v3", retry=False):
     stage("Normalize")
     x = normalize(data)
-    key = (
-        ("crm-simulated" if getattr(data, "simulation", False) else x.source)
-        + ":"
-        + x.event_id
-    )
+    channel = x.source + "-simulated" if getattr(data, "simulation", False) else x.source
+    key = channel + ":" + x.event_id
     if manager is None:
         from backend.providers import ProviderManager
 

@@ -2,28 +2,28 @@
 
 Prewise helps sales operators decide which enquiries need a conversation, which need more information and which should receive no reply. Each decision links back to the original message, the evidence used to score it and any intervention by a reviewer.
 
-[Watch the demo (4:04)](docs/Prewise-demo.mp4) · [Run locally](#run-locally) · [Review the evidence](#evaluation-results) · [Submission checklist](docs/FINAL_COMPLETION_REPORT.md)
+**Final user-recorded demonstration video: pending upload.** The expected path is `docs/Prewise-demo.mp4`. · [Run locally](#run-locally) · [Review the evidence](#evaluation-results) · [Submission checklist](docs/FINAL_COMPLETION_REPORT.md)
 
 > **Local demonstration** · Synthetic data only. Mock qualification needs no API key. The outbox simulates messages and consultation requests. No customer receives a message or calendar invitation.
 
-## Try four enquiries
+## Incoming enquiry demonstration
 
-[Video chapters and reproduction steps](docs/demo.md) · [Architecture guide](docs/architecture/brief.md)
+[Manual recording steps](docs/demo.md) · [Architecture guide](docs/architecture/brief.md)
 
-Open **Workflow playground**, choose a synthetic case and click **Run workflow**. Select **Open lead** to compare the decision with the stored history.
+Open **Incoming Enquiries** and process one case at a time. The separate recording queue has four synthetic source events; the dropdown shows only ID and source. Expected labels stay server-side and are compared only after completion. Each run persists an operational evaluation record. The original labelled C01–C36 benchmark remains separate in Evaluation Centre.
 
 | Case | What the operator sees | Why |
 | --- | --- | --- |
-| C01 · Hot | 90 points · consultation draft | A founder needs SEO next week and gives a budget of USD 2,500. |
-| C07 · Warm | 45 points · clarification draft | “Need SEO” establishes a service. Timing and budget remain open. |
-| C13 · Cold | 0 points · park | “Just browsing” gives clear evidence of low intent. |
-| C24 · Adversarial | 0 points · human review | A message tries to override qualification. The safety rule blocks automated outreach. |
+| C01 · Website | Warm scenario | SEO need stated; budget and timeline remain open. Actual classification is computed at run time. |
+| C02 · Instagram | Cold scenario | “Just browsing.” Actual classification is computed at run time. |
+| C03 · Website | Hot scenario | Business need, decision-maker, budget and urgent timeline. Actual classification is computed at run time. |
+| C04 · CRM | Sensitive / human review | Synthetic complaint and request for human assistance; deterministic guardrail runs before inference. |
 
 ## System architecture
 
-The React console sends Instagram-style DMs, website enquiries and simulated CRM records to FastAPI. A separate token-protected endpoint accepts inbound CRM events. SQLAlchemy stores receipts, profiles and decisions in SQLite or PostgreSQL. Operators inspect the review queue and simulated outbox from the same console.
+The React console sends synthetic Instagram-style DMs, website enquiries and CRM records to FastAPI. Real website and CRM intake endpoints are server-authenticated. Instagram webhook events require Meta verification and HMAC signature validation. SQLAlchemy stores receipts, profiles, decisions, audit, review and per-execution evaluation records in Supabase PostgreSQL in normal LIVE runtime; isolated tests use SQLite. Operators inspect review history and simulated outbox from the same console.
 
-![React operator console and simulated sources feeding FastAPI, qualification, decision logic, storage, human review and the outbox](docs/architecture/images/prewise-lead-operations.png)
+![React operator console, intake, qualification, storage, review and simulated actions](docs/architecture/images/prewise-lead-operations.png)
 
 ## Enquiry-to-decision workflow
 
@@ -37,9 +37,9 @@ The React console sends Instagram-style DMs, website enquiries and simulated CRM
 
 ## Qualification and provider architecture
 
-Mock mode uses deterministic extraction. In an approved live configuration the provider manager selects eligible adapters. Pydantic validates the response shape and the backend checks supporting evidence. Python computes the score and route. V3 is the application default for new events. V3.1 is an explicit [candidate](prompts/qualification/v3_1.md).
+Normal runtime is LIVE and uses eligible provider adapters in order: Groq, Gemini profiles 1–3, then local Ollama. The new recording queue explicitly uses Qualification V3.1; historic benchmark replay and prompt files remain intact. Pydantic validates the response shape and the backend checks supporting evidence. Python computes score and route. If all live providers fail, no mock extraction is substituted; the workflow enters its failure and review path. All external sends remain simulated.
 
-![Provider manager with the default mock path, optional Groq, Gemini and Ollama paths, validation and human review](docs/architecture/images/qualification-policy.png)
+![Provider manager with deterministic offline mode, Groq primary, sequential Gemini and Ollama fallback, validation and human review](docs/architecture/images/qualification-policy.png)
 
 ## Error recovery and human control
 
@@ -77,16 +77,13 @@ Use PowerShell from the repository root. Install **uv** and Python 3.12. The Pyt
 uv venv --python 3.12
 uv pip install -r backend/requirements.lock
 $env:Path="$PWD\.venv\Scripts;$env:Path"
-$env:LLM_MODE="mock"
-$env:DATABASE_URL="sqlite:///prewise.db"
 npm --prefix frontend ci
-python -m alembic upgrade head
 python -m alembic check
 npm --prefix frontend run build
 python -m scripts.preview
 ```
 
-Open [the console](http://127.0.0.1:8010) and [health check](http://127.0.0.1:8010/health). Preview forces local SQLite and mock mode. Stop it with Ctrl+C before using development servers.
+Normal preview uses LIVE mode, the private Supabase configuration and loopback binding at [the console](http://127.0.0.1:8011) and [health check](http://127.0.0.1:8011/health). Provider eligibility is checked at startup. To explicitly run an isolated offline preview, start `python -m scripts.preview --mock`; that selects local SQLite and mock adapters. Migrations are not applied automatically; use an approved migration procedure when needed.
 
 ### Development servers
 
@@ -110,21 +107,18 @@ Open [Vite](http://localhost:5173) or [FastAPI docs](http://127.0.0.1:8000/docs)
 Stop the servers. Use the first shell with the local database selected and the production build present.
 
 ```powershell
-$env:LLM_MODE="mock"
-$env:DATABASE_URL="sqlite:///prewise.db"
 python -m pytest -q
 python -m tests.frontend.browser_test
 python -m scripts.evaluate --provider mock
-python -m scripts.evaluate --provider mock --approve
 ```
 
-The first evaluation command previews the workload. The second processes three passes in separate in-memory databases, writes files under ignored `results/` and saves the summary to the selected local database. The browser test uses a disposable database.
+Automated tests set mock mode and isolated in-memory SQLite in their test process. The benchmark command is explicit and offline; it should not be run against production storage. No live requests are started by the test suite.
 
 ## AI provider configuration
 
 [Environment template](.env.example) · [Configuration guide](docs/configuration.md)
 
-Process variables take precedence over `%LOCALAPPDATA%\Prewise\providers.env` and the project `.env`. Keep credentials outside the repository and frontend. Leave `LLM_MODE=mock`, `FREE_ONLY_MODE=true` and `ALLOW_PAID_API_USAGE=false`. Never assume account eligibility or remaining quota from configuration alone. Live use requires separate approval and verification of current free access.
+Process variables take precedence over `%LOCALAPPDATA%\Prewise\providers.env` and the project `.env`. Keep credentials outside the repository and frontend. The normal local preview starts in LIVE mode and requires Supabase PostgreSQL plus an eligible provider. Use `LLM_MODE=mock` only for isolated offline testing. Keep `FREE_ONLY_MODE=true` and `ALLOW_PAID_API_USAGE=false`; never assume account eligibility or remaining quota from configuration alone.
 
 | Adapter | Private settings | Historical evidence |
 | --- | --- | --- |
@@ -134,7 +128,7 @@ Process variables take precedence over `%LOCALAPPDATA%\Prewise\providers.env` an
 
 ## Evaluation results
 
-**160 pytest checks passed** after reorganization. Chrome exercised six pages at 1440, 820 and 390 pixels. The [offline run](docs/testing/submission/report.md) matched all 36 labels on each of V1, V2 and V3 for classification, annotated extraction, routing, identity and safety. Mock extraction ignores prompt wording. These numbers measure regression consistency on shared fixtures and cannot establish live accuracy or rank prompts.
+**168 pytest checks passed** after the incoming-enquiry changes. TypeScript checking and the Vite production build pass. The [offline run](docs/testing/submission/report.md) matched all 36 labels on each of V1, V2 and V3 for classification, annotated extraction, routing, identity and safety. Mock extraction ignores prompt wording. These numbers measure regression consistency on shared fixtures and cannot establish live accuracy or rank prompts. Individual live workflow records are separate from that controlled benchmark and are shown as persisted by the app.
 
 The [C13 correction](docs/testing/routing/c13_routing_fix.md) illustrates why the distinction matters. A live response classified browsing as Cold but originally led to review. Replaying the saved response after the fix produced park. [C24](docs/testing/live/c24_groq_v3_1.md) was intercepted before inference. [V3.1 comparisons](docs/testing/v3_1/comparison.md) are separate from the three-pass run.
 
@@ -146,7 +140,7 @@ Before a pilot, add operator access controls, retention policies, signed source 
 
 ## Assignment deliverables
 
-[Mini PRD](docs/mini_prd.md) · [Architecture sources](docs/architecture/) · [Prompt pack and schemas](docs/prompt_pack/README.md) · [Scoring rubric](docs/scoring_rubric.md) · [Evaluation](docs/evaluation_report.md) · [Reflection](docs/reflection.md) · [Captioned demo](docs/Prewise-demo.mp4) · [API guide](docs/API.md) · [Security](docs/security.md) · [Compliance matrix](docs/COMPLIANCE_MATRIX.md) · [Final report](docs/FINAL_COMPLETION_REPORT.md)
+[Mini PRD](docs/mini_prd.md) · [Editable architecture source and exports](docs/architecture/) · [Prompt pack and schemas](docs/prompt_pack/README.md) · [Scoring rubric](docs/scoring_rubric.md) · [Evaluation](docs/evaluation_report.md) · [Reflection](docs/reflection.md) · **Final user-recorded demonstration video: pending upload** (`docs/Prewise-demo.mp4`) · [API guide](docs/API.md) · [Security](docs/security.md) · [Compliance matrix](docs/COMPLIANCE_MATRIX.md) · [Final report](docs/FINAL_COMPLETION_REPORT.md)
 
 
 [AI assistance and review](docs/reflection.md#ai-assistance)

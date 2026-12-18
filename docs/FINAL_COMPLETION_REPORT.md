@@ -1,66 +1,54 @@
-# Prewise Digital | Submission readiness
+# Prewise — incoming enquiry and submission readiness
 
-[Public source repository](https://github.com/maheshkonduru51/prewise-agentic-lead-automation) · Branch `main` · Local demonstration only
+## Current implementation
 
-[Installation and tour](../README.md) · [Compliance matrix](COMPLIANCE_MATRIX.md)
+- The existing React, FastAPI, Pydantic, SQLAlchemy, Alembic and Supabase project remains intact. Normal `scripts.preview` runtime is LIVE against the private Supabase database; tests explicitly isolate to mock mode and SQLite.
+- **Incoming Enquiries** presents four separate synthetic intake records in the requested sequence. The source buttons are Website, Instagram and CRM; the dropdown labels contain only short ID and source. The original C01–C36 labelled benchmark remains separate.
+- Each completed workflow creates an `evaluation_results` record in the same transaction as the event result. State reads include historical C01, C07, C13 and C24 records when present, and distinguish them from aggregate benchmark reports.
+- The Leads table has Review state, an In Review filter and lead-detail links. Closing an open review records resolution and an operator activity with the database timestamp.
+- System → Real source connections explains server-side configuration and reports Not configured, Configuration incomplete, Configured, or Connected only after an authenticated, non-simulated event. Website requests require a server token and consent; Meta webhooks require verification and HMAC; CRM supports authenticated inbound events only. No external credentials were supplied for these sources.
+- External customer messages and consultation/calendar bookings remain simulated. The application binds to loopback. No new live inference was executed for this implementation.
 
-## What changed
+## Recording queue
 
-| Directory | Contents |
-| --- | --- |
-| [frontend](../frontend/) | Vite project, source, lockfile and TypeScript configuration |
-| [backend](../backend/) | FastAPI, workflow, providers, models, validation and locked Python dependencies |
-| [database](../database/) | Migration history and SQL snapshot |
-| [tests](../tests/) | Backend unit and integration tests plus frontend browser acceptance |
-| [scripts](../scripts/) | Preview, evaluation, comparison, demo and verification entry points |
-| [docs](./) and [prompts](../prompts/) | Guides, evidence, diagrams and versioned qualification prompts |
+| Order | Visible case | Source | Expected scenario retained server-side |
+|---:|---|---|---|
+| 1 | C01 · website | Website | Warm: SEO need, budget and timeline missing |
+| 2 | C02 · instagram | Instagram | Cold: “Just browsing” |
+| 3 | C03 · website | Website | Hot: need, decision-maker, budget, urgent timeline |
+| 4 | C04 · crm | CRM | Sensitive/human review before inference |
 
-The shared dataset, scoring policy, Alembic configuration and environment template stay at the root. Existing ignored dependencies, caches, databases and old build output stayed in place. Reinstall frontend dependencies from the lockfile. The application has no deployment manifest.
+Expected labels are omitted from the incoming state payload and user/model input. `docs/demo.md` gives the manual 3–5 minute sequence. The owner must run each case once and show the actual result; no route is forced.
 
-## Verification after relocation
+## Verification performed
 
-| Check | Evidence |
-| --- | --- |
-| Dependencies | Fresh Python 3.12 environment installed from the lock offline. npm installed 85 packages from its cached lockfile. |
-| Backend | 160 passed, 0 failed in 38.12 seconds with external socket connections blocked. A fresh locked environment independently passed 160 in 117.81 seconds. |
-| Local database | Disposable SQLite migrated to head. Alembic detected no additional operations. Preview and Uvicorn returned healthy SQLite responses. |
-| Frontend | TypeScript and Vite production build passed after explicitly including the entry file for Windows file discovery. No lint script configured. Vite warned about a 710.72 kB minified JS chunk. |
-| Browser | Chrome ran C01, C07, C13 and C24, CRM simulation and theme switching. Overview, leads, lead detail, playground, evaluation and system passed heading and overflow checks at 1440, 820 and 390 px. Vite proxied the state request to FastAPI. |
-| Regression cases | Tests also cover C27 opt-out, C28 handover, C29 abuse, C34 identity, C35 replay and C36 cap enforcement. |
-| [Evaluation](testing/submission/report.md) | 108 mock events across V1, V2 and V3. Each pass matched all 36 labels with 6 Hot, 14 Warm and 16 Cold. No mismatches in annotated extraction, routing, deduplication or safety. No live accuracy or prompt ranking follows from this. |
-| Visuals | All five PNGs matched the supplied files byte for byte and decoded in Chrome using README-relative paths. |
+| Check | Result |
+|---|---|
+| Full Python test suite | 168 passed, 0 failed |
+| Browser acceptance | Four recording cases, six application pages, 1440/820/390 px checks passed |
+| TypeScript check | Passed with `tsc --noEmit` |
+| Vite production build | Passed; Vite reports the existing large JavaScript chunk advisory (~717 kB minified) |
+| New queue and evaluation persistence | Passed; expected labels omitted from operational API; an execution record stores with the workflow; C04 reviewed with provider `rules` |
+| Website authentication/consent and Instagram webhook signature tests | Passed |
+| Live inference during this task | None |
+| Supabase writes during this task | None |
+| External messages or bookings | None |
 
-## Database and provider evidence
+Earlier PostgreSQL readiness work documented read-only health, schema, RLS and migration checks, a rolled-back synthetic insert/read test, and four previously approved synthetic demonstration records. This task uses the existing `evaluation_results` table and introduces no schema migration. Recheck the running app health after its required code reload; do not run a migration or new live test as part of screen recording setup.
 
-The default without configuration is SQLite. The backend selected PostgreSQL when supplied with the private database configuration. The configured project URL matched the Supabase pooler identity. The application health handler returned OK via SQLAlchemy and psycopg. Read-only inspection found database `postgres`, schema `public`, the expected Alembic head `9a21bc913a71`, all 11 application tables, matching column names and RLS enabled on all 11. This check did not test role permissions or every constraint.
+## Assignment evidence and limits
 
-**Persistence scope.** Local writes and retrieval passed. A [prior report](PROVIDER_AND_DATABASE_READINESS.md) records a rolled-back remote test. This pass made no remote writes and did not verify committed lead persistence. Any new remote write test requires explicit approval.
+The [compliance matrix](COMPLIANCE_MATRIX.md) compares each assignment requirement with implementation and test evidence. The unchanged 36-case dataset meets the listed category minimums: 6 Hot, 6 Warm, 5 Cold, 6 Ambiguous, 3 Duplicate, 6 Sensitive and 4 Noisy. The 36-case V1/V2/V3 results are offline deterministic regression checks, not LLM accuracy. Individual historical provider tests are not a representative benchmark; cost per lead and independently measured production accuracy remain unavailable. No website, Meta or external CRM account was configured or falsely marked connected.
 
-The private settings selected mock, free-only and paid usage disabled. Credentials were present for Groq and three Gemini profiles. [Groq C07](testing/live/c07_groq_v3_1.md) confirmed a Warm example. [C13](testing/live/c13_groq_v3_1.md) exposed a routing issue later corrected in offline replay. [C24](testing/live/c24_groq_v3_1.md) never reached a provider. The earlier readiness report documents Ollama C01. A Gemini C01 run was reported separately. The repository has no standalone result to verify it. Account eligibility and quotas were not refreshed.
+The existing preview video has been preserved at [archive/Prewise-demo-previous-preview.mp4](archive/Prewise-demo-previous-preview.mp4). **Final user-recorded demonstration video: pending upload.** The real owner recording should be saved as `docs/Prewise-demo.mp4` after manual execution.
 
-## Deliverable audit
+## Application and publication
 
-| Item | Status | Evidence |
-| --- | --- | --- |
-| Public GitHub repository | Published | The main branch includes the source, evidence and demo. |
-| Workflow diagram | Present and complete | Five original PNGs embedded below and in the README |
-| Versioned prompts and schemas | Present and complete | [V1–V3.1 contracts](prompt_pack/README.md) |
-| One-page qualification rubric | Present and complete | [Scoring policy](scoring_rubric.md) and [weights](../rubric.json) |
-| Evaluation report | Present and complete | [Offline results and historical observations](evaluation_report.md) |
-| Mini PRD | Present and complete | [Scope, operator goals, acceptance indicators and risks](mini_prd.md) |
-| Three-to-five-minute demo | Present and complete | [4:04 walkthrough](Prewise-demo.mp4) with captions, four cases and the three-pass evaluation. See [chapters](demo.md). |
-| Half-page reflection | Present and complete | [Engineering trade-offs](reflection.md) |
-| README and installation | Present and complete | [Root guide](../README.md) |
-| Compliance matrix | Present and complete | [Evidence and constraints](COMPLIANCE_MATRIX.md) |
+- Application: [http://127.0.0.1:8011/](http://127.0.0.1:8011/)
+- Health: [http://127.0.0.1:8011/health](http://127.0.0.1:8011/health)
+- README: [../README.md](../README.md)
+- Architecture: [README system architecture](../README.md#system-architecture)
+- Git branch: `main`
+- GitHub publication and SHA: to be recorded after the final diff review and push.
 
-The short written deliverables use Markdown. Pagination depends on the viewer.
-
-## Publication checks and limits
-
-The scan covered current tracked and non-ignored candidate files and reachable Git blobs. It checked common credential and connection patterns and exact private credential values without printing them. No matches surfaced. The environment template has blank secret fields. The dataset uses synthetic examples. No dependency tree, database, build output or cache was selected for submission. Pattern checks cannot guarantee absence of every secret.
-
-Keep this unauthenticated single-process demonstration on loopback. Real delivery, calendar integration, distributed coordination and production access controls remain outside the validated scope.
-
-## Architecture
-
-The [README](../README.md#system-architecture) embeds the five original images. The [architecture guide](architecture/brief.md) links to the underlying diagrams.
+Keep the app local and do not open provider credential/account settings while recording. Exact manual click steps are in [demo.md](demo.md).

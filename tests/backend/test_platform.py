@@ -20,7 +20,9 @@ def store(monkeypatch):
     Base.metadata.create_all(e)
     factory = sessionmaker(e, expire_on_commit=False)
     monkeypatch.setattr(api, "Session", factory)
-    monkeypatch.setattr(api, "ingest", lambda x: workflow.ingest(x, factory))
+    monkeypatch.setattr(
+        api, "ingest", lambda x, **kwargs: workflow.ingest(x, factory, **kwargs)
+    )
     monkeypatch.setenv("LLM_MODE", "mock")
     monkeypatch.setenv("MAX_FOLLOWUPS", "2")
     api.hits.clear()
@@ -153,13 +155,13 @@ def test_storage(client, monkeypatch):
 
 
 def test_model(monkeypatch):
-    monkeypatch.setattr(providers.time, "sleep", lambda x: None)
-
     class Fake:
         def __init__(self, *items):
             self.items = iter(items)
+            self.calls = 0
 
         def generate(self, *args):
+            self.calls += 1
             item = next(self.items)
             if isinstance(item, Exception):
                 raise item
@@ -174,10 +176,12 @@ def test_model(monkeypatch):
         {
             "one": Fake(Rate()),
             "two": Fake(TimeoutError(), TimeoutError()),
-            "three": Fake("bad", '{"need":"SEO","confidence":0.9}'),
+            "three": Fake('{"need":"SEO","confidence":0.9}'),
         }
     ).qualify(x, "v2")
-    assert q.need == "SEO" and len(m["attempts"]) == 4
+    assert q.need == "SEO" and len(m["attempts"]) == 2
+    assert [a["provider"] for a in m["attempts"]] == ["one", "two"]
+    assert m["provider"] == "three"
     assert (
         ProviderManager(
             {
@@ -229,10 +233,143 @@ def test_eval_isolation(store):
 def test_multiple_profiles(monkeypatch):
     monkeypatch.setenv("GEMINI_ACTIVE_PROFILE", "2")
     monkeypatch.setenv("GEMINI_MODEL", "test")
-    assert providers.health()[1]["profile"] == "2"
+    assert next(p for p in providers.health() if p["name"] == "gemini" and p["profile"] == "2")[
+        "profile"
+    ] == "2"
     monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setenv("GEMINI_API_KEY_2", "present-only")
     monkeypatch.setenv("CONFIRMED_FREE_PROVIDERS", "")
     assert not providers.enabled("gemini")
+    monkeypatch.setenv("CONFIRMED_FREE_PROVIDERS", "gemini:2:test")
+    assert not providers.enabled("gemini", 2)
+    monkeypatch.setenv("GEMINI_PROFILE_2_INDEPENDENT_PROJECT", "true")
+    assert providers.enabled("gemini", 2)
+
+
+def test_live_chain_is_sequential_and_single_attempt(monkeypatch):
+    from backend.qualification_v3 import ground
+    from backend.rules import evidence
+
+    monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+    x = normalize(Website(event_id="chain-case", enquiry="Need SEO"))
+    valid = ground(evidence(x), x).model_dump_json()
+
+    class Fake:
+        def __init__(self, result):
+            self.result = result
+            self.calls = 0
+
+        def generate(self, prompt, payload):
+            self.calls += 1
+            if isinstance(self.result, Exception):
+                raise self.result
+            return self.result
+
+    class RateLimit(Exception):
+        status_code = 429
+
+    class AuthFailure(Exception):
+        status_code = 403
+
+    class Unavailable(Exception):
+        status_code = 503
+
+    clients = {
+        "groq": Fake(ConnectionError("temporary network failure")),
+        "gemini:1": Fake(RateLimit("rate limit")),
+        "gemini:2": Fake(AuthFailure("denied")),
+        "gemini:3": Fake(Unavailable("overloaded")),
+        "ollama": Fake(valid),
+    }
+    q, meta = ProviderManager(clients).qualify(x, "v3_1")
+    assert q is not None and meta["provider"] == "ollama"
+    assert [item["provider"] for item in meta["attempts"]] == [
+        "groq", "gemini", "gemini", "gemini"
+    ]
+    assert [item["profile"] for item in meta["attempts"]] == [None, "1", "2", "3"]
+    assert all(client.calls == 1 for client in clients.values())
+
+
+def test_live_chain_requires_independent_free_gemini_projects(monkeypatch):
+    monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setenv("FREE_ONLY_MODE", "true")
+    monkeypatch.setenv("ALLOW_PAID_API_USAGE", "false")
+    monkeypatch.setenv("GROQ_API_KEY", "present-only")
+    monkeypatch.setenv("GROQ_MODEL", "groq-model")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-model")
+    monkeypatch.setenv("GEMINI_API_KEY_1", "present-only")
+    monkeypatch.setenv("GEMINI_API_KEY_2", "present-only")
+    monkeypatch.setenv("GEMINI_API_KEY_3", "present-only")
+    monkeypatch.setenv(
+        "CONFIRMED_FREE_PROVIDERS",
+        "groq:groq-model,gemini:1:gemini-model,gemini:2:gemini-model,gemini:3:gemini-model",
+    )
+    monkeypatch.setenv("OLLAMA_ENABLED", "true")
+    monkeypatch.setenv("GEMINI_PROFILE_2_INDEPENDENT_PROJECT", "false")
+    monkeypatch.setenv("GEMINI_PROFILE_3_INDEPENDENT_PROJECT", "false")
+    chain = ProviderManager()._live_clients()
+    assert list(chain) == ["groq", "gemini:1", "ollama"]
+    monkeypatch.setenv("GEMINI_PROFILE_2_INDEPENDENT_PROJECT", "true")
+    chain = ProviderManager()._live_clients()
+    assert list(chain) == ["groq", "gemini:1", "gemini:2", "ollama"]
+
+
+def test_live_application_error_is_audited_without_fallback(monkeypatch):
+    from backend.providers import ProviderExecutionError
+
+    monkeypatch.setenv("LLM_MODE", "live")
+    providers.cooldown.clear()
+    providers.last.clear()
+
+    class Fake:
+        calls = 0
+
+        def generate(self, prompt, payload):
+            self.calls += 1
+            raise RuntimeError("invalid provider configuration")
+
+    primary, fallback = Fake(), Fake()
+    with pytest.raises(ProviderExecutionError) as caught:
+        ProviderManager({"groq": primary, "gemini:1": fallback}).qualify(
+            normalize(Website(event_id="error-case", enquiry="Need SEO")), "v3_1"
+        )
+    assert primary.calls == 1
+    assert fallback.calls == 0
+    assert caught.value.metadata["provider"] == "unavailable"
+    assert caught.value.metadata["attempts"][0]["failure"] == "application"
+
+
+def test_live_runtime_requires_configured_postgres(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    env = os.environ.copy()
+    env.update(
+        LLM_MODE="live",
+        DATABASE_URL="",
+        LOCALAPPDATA=str(tmp_path / "no-private-settings"),
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", "import backend.db"],
+        cwd=os.getcwd(),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "DATABASE_URL is required in LIVE mode" in result.stderr
+
+
+def test_gemini_models_can_be_configured_per_profile(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "shared-model")
+    monkeypatch.setenv("GEMINI_MODEL_1", "profile-one")
+    monkeypatch.setenv("GEMINI_MODEL_3", "profile-three")
+    assert providers.config("1")["gemini"][0] == "profile-one"
+    assert providers.config("2")["gemini"][0] == "shared-model"
+    assert providers.config("3")["gemini"][0] == "profile-three"
 
 
 def test_sdk_contracts(monkeypatch):
@@ -369,7 +506,7 @@ def test_history_and_attack(client, store):
         (429, "", "rate_limit"),
         (500, "", "server"),
         (400, "safety", "safety"),
-        (400, "", "request"),
+        (400, "", "application"),
     ],
 )
 def test_error_class(code, reason, kind):
@@ -389,7 +526,8 @@ def test_simulator_isolation(client, monkeypatch):
     path = "/api/v1/ingest/crm"
     assert client.post(path + "-simulated", json=data).is_success
     state = client.get("/api/v1/state").json()
-    assert next(a for a in state["integrations"] if a["name"] == "crm")["last"] is None
+    crm_history = next(a for a in state["integrations"] if a["name"] == "crm")
+    assert crm_history["state"] == "Simulated event received"
     assert not client.post(path, json=data, headers={"X-CRM-Token": token}).json()[
         "replay"
     ]
@@ -416,3 +554,59 @@ def test_reject_misplaced_email():
     x = normalize(Website(event_id="1", enquiry="SEO", email="demo@example.com"))
     with pytest.raises(ValueError):
         providers.parse('{"authority":"demo@example.com","confidence":0.95}', x)
+
+
+def test_recording_queue_is_separate_and_records_each_run(client, store):
+    from backend.db import Evaluation
+
+    state = client.get("/api/v1/state").json()
+    assert "cases" not in state
+    assert [item["id"] for item in state["incoming_queue"]] == ["C01", "C02", "C03", "C04"]
+    assert all(not any(key.startswith("expected_") for key in item) for item in state["incoming_queue"])
+    benchmark = client.get("/api/v1/evaluation/benchmark").json()
+    assert benchmark["case_count"] == 36
+
+    item = dict(state["incoming_queue"][0])
+    item.update(event_id="prewise-recording:C01:test-run", simulation=True)
+    item["enquiry"] = item.pop("text")
+    item.pop("id")
+    item.pop("source")
+    response = client.post("/api/v1/ingest/website-simulated", json=item)
+    assert response.status_code == 200, response.text
+    assert "recording_assessment" in response.json()
+    with store() as db:
+        run = db.query(Evaluation).one().report
+    assert run["record_type"] == "workflow_execution"
+    assert run["event_id"] == "prewise-recording:C01:test-run"
+    assert run["prompt"] == "v3_1"
+    assert run["persistence"] == "Stored with lead event transaction"
+
+    sensitive = next(case for case in state["incoming_queue"] if case["id"] == "C04")
+    sensitive_payload = {key: value for key, value in sensitive.items() if key not in ("id", "source")}
+    sensitive_payload.update(event_id="prewise-recording:C04:test-run", simulation=True)
+    sensitive_payload["enquiry"] = sensitive_payload.pop("text")
+    human = client.post("/api/v1/ingest/crm-simulated", json=sensitive_payload).json()
+    assert human["route"] == "review"
+    assert human["model"]["provider"] == "rules"
+    assert human["status"] == "HANDED_OVER"
+    assert human["recording_assessment"]["status"] == "pass"
+
+
+def test_live_website_requires_server_token_and_consent(client, monkeypatch):
+    monkeypatch.setenv("LLM_MODE", "live")
+    monkeypatch.setenv("WEBSITE_INGEST_TOKEN", "private-test-token")
+    data = {"event_id": "website-live", "enquiry": "Need SEO", "consent": True}
+    assert client.post("/api/v1/ingest/website", json=data).status_code == 401
+    assert client.post("/api/v1/ingest/website", json={**data, "event_id": "no-consent", "consent": False}, headers={"X-Website-Token": "private-test-token"}).status_code == 422
+
+
+def test_instagram_webhook_requires_signature(client, monkeypatch):
+    import hashlib
+    import hmac
+
+    monkeypatch.setenv("META_APP_SECRET", "webhook-secret")
+    body = b'{"entry": []}'
+    assert client.post("/api/v1/integrations/instagram/webhook", content=body).status_code == 401
+    signature = "sha256=" + hmac.new(b"webhook-secret", body, hashlib.sha256).hexdigest()
+    accepted = client.post("/api/v1/integrations/instagram/webhook", content=body, headers={"X-Hub-Signature-256": signature, "Content-Type": "application/json"})
+    assert accepted.json() == {"status": "accepted", "processed_messages": 0}

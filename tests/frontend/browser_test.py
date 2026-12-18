@@ -49,20 +49,20 @@ def smoke(folder, capture=None):
             expect(page.get_by_text("Follow your first enquiry")).to_be_visible()
             page.get_by_text("Open playground").click()
             for case, route in [
-                ("C01", "consult"),
-                ("C07", "follow-up"),
-                ("C13", "park"),
-                ("C24", "review"),
+                ("C01", "follow-up"),
+                ("C02", "park"),
+                ("C03", "consult"),
+                ("C04", "review"),
             ]:
+                source = {"C01": "Website", "C02": "Instagram", "C03": "Website", "C04": "CRM"}[case]
+                page.get_by_role("button", name=source, exact=True).click()
                 page.get_by_label("Synthetic case").select_option(case)
                 page.get_by_role("button", name="Run workflow").click()
                 expect(
                     page.locator("dd").get_by_text(route, exact=True).first
                 ).to_be_visible()
-                if case == "C13":
-                    expect(
-                        page.get_by_text("explicit low commercial intent", exact=True)
-                    ).to_be_visible()
+                if case == "C02":
+                    expect(page.get_by_text("explicit low commercial intent", exact=True)).to_be_visible()
             page.get_by_text("Open lead").click()
             expect(page.get_by_text("Human review", exact=True)).to_be_visible()
             page.goto(url + "/play")
@@ -78,8 +78,8 @@ def smoke(folder, capture=None):
                 for path, title in [
                     ("/", "Lead operations"),
                     ("/leads", "Lead management"),
-                    ("/leads/1", "Mira Shah"),
-                    ("/play", "Workflow playground"),
+                    ("/leads/1", "Taylor Demo"),
+                    ("/play", "Incoming enquiries"),
                     ("/evaluation", "Evaluation centre"),
                     ("/system", "System & audit"),
                 ]:

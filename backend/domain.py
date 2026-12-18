@@ -33,6 +33,9 @@ class Website(Event):
         None, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=254
     )
     phone: str | None = Field(None, pattern=r"^\+?[\d ()-]{7,25}$")
+    company: str | None = Field(None, max_length=120)
+    # Consent is retained with the inbound receipt, but excluded from model input.
+    consent: bool | None = None
 
 
 class CRM(Website):
@@ -40,6 +43,14 @@ class CRM(Website):
 
 
 class SimulatedCRM(CRM):
+    simulation: Literal[True] = True
+
+
+class SimulatedWebsite(Website):
+    simulation: Literal[True] = True
+
+
+class SimulatedInstagram(Instagram):
     simulation: Literal[True] = True
 
 
@@ -54,9 +65,16 @@ def normalize(data):
         )
     if isinstance(data, Instagram):
         return LeadInput(
-            source="instagram", event_id=data.event_id, enquiry=data.message.text
+            source="instagram",
+            event_id=data.event_id,
+            enquiry=data.message.text,
+            name=None,
+            email=None,
+            phone=None,
+            company=None,
+            consent=None,
         )
-    return LeadInput(**data.model_dump(), source="website")
+    return LeadInput(**data.model_dump(exclude={"simulation"}), source="website")
 
 
 class Qualification(Strict):

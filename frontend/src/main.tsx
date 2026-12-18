@@ -52,7 +52,7 @@ type Row = Record<string, any>;
 const nav = [
   ["/", "Overview", LayoutDashboard],
   ["/leads", "Leads", Users],
-  ["/play", "Playground", Workflow],
+  ["/play", "Incoming Enquiries", Inbox],
   ["/evaluation", "Evaluation", ChartNoAxesCombined],
   ["/system", "System & audit", ShieldCheck],
 ] as const;
@@ -142,6 +142,69 @@ function Facts({ data }: { data: Row }) {
     </dl>
   );
 }
+function ProviderTrace({ model }: { model: Row }) {
+  const attempts = (model.attempts || []).map((item: any) =>
+    Array.isArray(item)
+      ? { provider: item[0], failure: item[1] }
+      : item,
+  );
+  const label = (provider: string, profile?: string | number | null) =>
+    provider === "gemini" && profile ? `Gemini · Profile ${profile}` :
+      provider === "groq" ? "Groq" :
+        provider === "ollama" ? "Ollama local" :
+          provider === "simulated" || provider === "rules" ? "Deterministic rules" :
+            provider || "Unavailable";
+  return (
+    <div className="providerTrace" aria-label="Provider execution path">
+      <div className="providerTraceHead">
+        <strong>
+          {model.mode === "live"
+            ? "LIVE inference"
+            : model.provider === "rules"
+              ? "Pre-inference guardrail"
+              : model.provider === "simulated"
+                ? "Offline / mock result"
+              : "Workflow mode"}
+        </strong>
+        <span>{model.prompt || "Qualification"}</span>
+      </div>
+      {attempts.map((attempt: Row, index: number) => (
+        <div className="providerAttempt failed" key={`${attempt.provider}-${attempt.profile || ""}-${index}`}>
+          <span>{label(attempt.provider, attempt.profile)}</span>
+          <span>{attempt.failure || attempt.status || "Unavailable"}</span>
+          {attempt.model && <small>{attempt.model}</small>}
+        </div>
+      ))}
+      <div className={`providerAttempt ${model.provider === "unavailable" ? "failed" : "selected"}`}>
+        <span>{label(model.provider, model.profile)}</span>
+        <span>
+          {model.provider === "unavailable"
+            ? "Inference failed"
+            : model.provider === "rules"
+              ? "No LLM call"
+              : model.provider === "simulated"
+                ? "Deterministic mock"
+                : "Selected"}
+        </span>
+        {model.model && <small>{model.model}</small>}
+      </div>
+      {model.mode === "live" && model.provider === "unavailable" && (
+        <p role="alert" className="errorNotice">
+          LIVE qualification failed. No simulated result was substituted; this lead requires operator review.
+        </p>
+      )}
+      <div className="providerMetrics">
+        {model.latency_ms != null && <span>Latency · {model.latency_ms} ms</span>}
+        {model.tokens != null && <span>Tokens · {model.tokens}</span>}
+        {model.provider === "rules" ? (
+          <span>No LLM call · external actions simulated</span>
+        ) : model.mode !== "live" ? (
+          <span>Simulated workflow</span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 function Stats({ items }: { items: Row }) {
   return (
     <div className="stats">
@@ -164,14 +227,24 @@ function Providers({ s }: { s: Row }) {
   return (
     <Panel title="Model providers">
       {s.providers.map((p: Row) => (
-        <div className="line" key={p.name}>
+        <div className="line" key={`${p.name}-${p.profile || "default"}`}>
           <span>
-            {p.name} {p.profile && "· profile " + p.profile}
+            {p.name === "gemini"
+              ? `Gemini · Profile ${p.profile}`
+              : p.name === "groq"
+                ? "Groq"
+                : "Ollama local"}
             <small>{p.model || "No model selected"}</small>
           </span>
           <Badge
             v={
-              !p.configured ? "Not configured" : p.active ? p.state : "Disabled"
+              !p.configured
+                ? "Not configured"
+                : p.active
+                  ? p.state
+                  : s.mode !== "live"
+                    ? "Live mode inactive"
+                    : "Not eligible"
             }
           />
         </div>
@@ -228,7 +301,7 @@ function Home({ s }: { s: Row }) {
           Warm: count("WARM"),
           Cold: count("COLD"),
           New: l.filter((a) => a.status === "NEW").length,
-          "In review": l.filter((a) => a.route === "review").length,
+          "In review": s.review_counts?.open ?? l.filter((a) => a.review?.reason && !a.review?.resolution).length,
           "Simulated sends": s.messages,
         }}
       />
@@ -333,7 +406,7 @@ function Leads({ s }: { s: Row }) {
           .includes(filters.search?.toLowerCase() || "") &&
         ["priority", "status", "source"].every(
           (k) => !filters[k] || a[k] === filters[k],
-        ),
+        ) && (!filters.review || (filters.review === "In review" ? !!a.review?.reason && !a.review?.resolution : filters.review === "Resolved" ? !!a.review?.resolution && a.review?.resolution !== "Not required" : a.review?.resolution === "Not required")),
     )
     .sort((a, b) =>
       filters.sort === "Score"
@@ -351,7 +424,7 @@ function Leads({ s }: { s: Row }) {
             placeholder="Search name, ID or contact"
             onChange={(e) => change("search", e.target.value)}
           />
-          {["source", "priority", "status", "sort"].map((k) => (
+          {["source", "priority", "status", "review", "sort"].map((k) => (
             <select
               aria-label={k}
               key={k}
@@ -360,6 +433,8 @@ function Leads({ s }: { s: Row }) {
               <option value="">{k === "sort" ? "Newest" : "All " + k}</option>
               {(k === "sort"
                 ? ["Score", "Oldest"]
+                : k === "review"
+                  ? ["In review", "Resolved", "Not required"]
                 : [...new Set(l.map((a) => a[k]))]
               ).map((v) => (
                 <option key={v}>{v}</option>
@@ -368,7 +443,7 @@ function Leads({ s }: { s: Row }) {
           ))}
         </div>
         <Table
-          heads={["Lead", "Source", "Priority", "Score", "Status", "Created"]}
+          heads={["Lead", "Source", "Priority", "Score", "Status", "Review", "Created"]}
           rows={rows.slice(page * 10, page * 10 + 10).map((a) => [
             <Link to={"/leads/" + a.id}>
               {a.name || "Lead #" + a.id}
@@ -378,6 +453,7 @@ function Leads({ s }: { s: Row }) {
             <Badge v={a.priority} />,
             a.score.points,
             <Badge v={a.status} />,
+            a.review?.resolution === "Not required" ? "Not required" : a.review?.resolution ? `Resolved · ${a.review.resolution}` : a.review?.reason ? <Badge v="In review" /> : "—",
             date(a.created),
           ])}
         />
@@ -468,7 +544,7 @@ function Detail({ refresh }: { refresh: () => void }) {
                 }
             }}
           >
-            {a.replaceAll("_", " ")}
+            {a === "CLOSED" && r.reviews?.some((review: Row) => !review.resolution) ? "Resolve review & close" : a.replaceAll("_", " ")}
           </button>
         ))}
       </div>
@@ -519,7 +595,9 @@ function PlayPage({ s, refresh }: Row) {
     "Act",
   ];
   const [progress, track] = useState<Row>({});
-  const [c, choose] = useState(s.cases[0]),
+  const [source, setSource] = useState("website");
+  const queue: Row[] = s.incoming_queue.filter((item: Row) => item.source === source);
+  const [c, choose] = useState(queue[0] || s.incoming_queue[0]),
     [busy, wait] = useState(false),
     [result, set] = useState<Row>(),
     [err, error] = useState("");
@@ -527,8 +605,8 @@ function PlayPage({ s, refresh }: Row) {
     choose({
       ...c,
       text: msg,
-      name: c.name ?? c.raw.name,
-      email: c.email ?? c.raw.email,
+      name: c.name ?? c.raw?.name,
+      email: c.email ?? c.raw?.email,
       ...changes,
       id: null,
     });
@@ -539,7 +617,7 @@ function PlayPage({ s, refresh }: Row) {
     wait(true);
     error("");
     set(undefined);
-    const id = c.key || crypto.randomUUID();
+    const id = c.key || `prewise-recording:${c.id}:${crypto.randomUUID()}`;
     const trace = crypto.randomUUID();
     track({ stage: "Capture", retrying: !!err });
     const timer = setInterval(
@@ -551,24 +629,13 @@ function PlayPage({ s, refresh }: Row) {
     );
     choose({ ...c, key: id });
     try {
-      const r = await (c.id
-        ? api("ingest/replay/" + c.id, {}, trace)
-        : api(
-            "ingest/" +
-              (c.source === "website" ? "website" : c.source + "-simulated"),
-            c.source !== "instagram"
-              ? {
-                  ...(c.source === "crm"
-                    ? { crm_id: c.crm_id || "sample-" + id }
-                    : {}),
-                  event_id: id,
-                  enquiry: c.text,
-                  email: c.email || null,
-                  name: c.name || null,
-                }
-              : { sender: "demo", event_id: id, message: { text: c.text } },
-            trace,
-          ));
+      const r = await api(
+        "ingest/" + (c.source === "website" ? "website-simulated" : c.source + "-simulated"),
+        c.source !== "instagram"
+          ? { ...(c.source === "crm" ? { crm_id: c.crm_id || "sample-" + id } : {}), event_id: id, enquiry: c.text, email: c.email || null, name: c.name || null, company: c.company || null, consent: c.consent ?? null, simulation: true }
+          : { sender: c.sender || "demo", event_id: id, message: { text: c.text }, simulation: true },
+        trace,
+      );
       set(r);
       refresh();
     } catch (e) {
@@ -581,7 +648,7 @@ function PlayPage({ s, refresh }: Row) {
   const msg = c.text ?? c.raw.enquiry ?? c.raw.message.text;
   return (
     <>
-      <h1>Workflow playground</h1>
+      <h1>Incoming enquiries</h1>
       <p>
         Synthetic data only ·{" "}
         {s.mode === "mock" ? "Simulated qualification" : "Live provider mode"} ·
@@ -645,40 +712,32 @@ function PlayPage({ s, refresh }: Row) {
       <div className="pair">
         <Panel title="Incoming enquiry">
           <fieldset disabled={busy}>
+            <div className="toolbar sourceTabs" aria-label="Enquiry source">
+              {["website", "instagram", "crm"].map((v, i) => (
+                <button className={source === v ? "active" : ""} key={v} onClick={() => {
+                  setSource(v);
+                  const next = (s.incoming_queue as Row[]).find((item) => item.source === v);
+                  if (next) choose(next);
+                  set(undefined); error("");
+                }}>{i === 2 ? <Database /> : i ? <MessageCircle /> : <Globe />}{i === 2 ? "CRM" : v[0].toUpperCase() + v.slice(1)}</button>
+              ))}
+            </div>
             <select
               aria-label="Synthetic case"
               value={c.id || ""}
               onChange={(e) => {
-                choose(
-                  s.cases.find((a: Row) => a.id === e.target.value) || {
-                    source: "website",
-                    text: "",
-                    raw: {},
-                  },
-                );
+                const next = queue.find((a: Row) => a.id === e.target.value);
+                if (next) choose(next);
                 set(undefined);
                 error("");
               }}
             >
-              <option value="">Custom enquiry</option>
-              {s.cases.map((a: Row) => (
+              {queue.map((a: Row) => (
                 <option key={a.id} value={a.id}>
-                  {a.id} · {a.group} · {a.source}
+                  {a.id} · {a.source[0].toUpperCase() + a.source.slice(1)}
                 </option>
               ))}
             </select>
-            <div className="toolbar">
-              {["website", "instagram", "crm"].map((v, i) => (
-                <button
-                  className={c.source === v ? "active" : ""}
-                  key={v}
-                  onClick={() => custom({ source: v, text: msg, key: null })}
-                >
-                  {i === 2 ? <Database /> : i ? <MessageCircle /> : <Globe />}
-                  {i === 2 ? "CRM" : v}
-                </button>
-              ))}
-            </div>
             {c.source === "crm" && (
               <label>
                 CRM record ID · simulator
@@ -692,11 +751,11 @@ function PlayPage({ s, refresh }: Row) {
               </label>
             )}
             {c.source !== "instagram" &&
-              ["name", "email"].map((k) => (
+              ["name", "email", "phone", "company"].map((k) => (
                 <label key={k}>
                   {k}
                   <input
-                    value={c[k] ?? c.raw[k] ?? ""}
+                    value={c[k] ?? c.raw?.[k] ?? ""}
                     onChange={(e) => custom({ [k]: e.target.value, key: null })}
                   />
                 </label>
@@ -752,13 +811,14 @@ function PlayPage({ s, refresh }: Row) {
                 data={{
                   provider: result.model.provider,
                   model: result.model.model || "—",
+                  profile: result.model.profile || "—",
                   confidence: Math.round(result.profile.confidence * 100) + "%",
                   event: result.event,
                   duplicate: result.duplicate,
                   route: result.route,
-                  "failed attempts": result.model.attempts?.length || 0,
                 }}
               />
+              <ProviderTrace model={result.model} />
               <Link to={"/leads/" + result.id}>
                 Open lead <ChevronRight />
               </Link>
@@ -772,6 +832,8 @@ function PlayPage({ s, refresh }: Row) {
                 : "Waiting for input"}
             </div>
           )}
+            {c.source === "instagram" && <label>Instagram sender ID<input value={c.sender || ""} onChange={(e) => custom({ sender: e.target.value, key: null })} /></label>}
+            {c.source === "website" && <label className="consentLine"><input type="checkbox" checked={!!c.consent} onChange={(e) => custom({ consent: e.target.checked, key: null })} /> I agree to be contacted about this enquiry.</label>}
         </Panel>
       </div>
       {result && (
@@ -797,13 +859,13 @@ function System({ s, act }: Row) {
         </p>
         <select
           aria-label="Gemini profile"
-          value={s.providers.find((p: Row) => p.name === "gemini")?.profile}
+          value={s.profiles.find((p: Row) => p.active)?.id || "1"}
           onChange={(e) => act("profile/" + e.target.value)}
         >
           {s.profiles.map((p: Row) => (
             <option key={p.id} value={p.id} disabled={!p.configured}>
               {p.name}
-              {p.configured ? "" : " · No key"}
+              {p.configured ? ` · ${p.model}${p.eligible ? " · eligible" : " · disabled"}` : " · No key"}
             </option>
           ))}
         </select>
@@ -815,15 +877,23 @@ function System({ s, act }: Row) {
           <Facts
             data={{
               database: s.database,
-              connection: "OK",
+              connection: s.database_status || "Unknown",
               mode: s.mode,
+              provider_order: "Groq → Gemini 1 → Gemini 2 → Gemini 3 → Ollama",
               prompts: "v1 / v2 / v3",
               delivery: "Simulation only",
             }}
           />
         </Panel>
       </div>
-      <Panel title="Integrations">
+      <Panel title="Real source connections">
+        <p>These indicators reflect server configuration, not a successful end-to-end source handshake. Secrets stay on the server and are never rendered here.</p>
+        <Table heads={["Source", "Configuration", "Endpoint", "Setup / limitation"]} rows={(s.source_connections || []).map((item: Row) => [item.source, <Badge v={item.status} />, item.endpoint, item.detail])} />
+        <details><summary>Website form setup</summary><p>Embed ordinary name, email, optional company, message and consent fields on your site; post from your own server-side form handler to <code>/api/v1/ingest/website</code>. Set <code>WEBSITE_INGEST_TOKEN</code> and <code>WEBSITE_ALLOWED_ORIGINS</code> on the Prewise server. Include explicit contact consent. Do not put the token in browser JavaScript; use a server proxy. Use a stable unique <code>event_id</code> when retrying the same submission.</p><pre>{JSON.stringify({event_id:"web-evt-104",name:"Alex",email:"alex@example.com",company:"Example Co",enquiry:"Need SEO next month",consent:true},null,2)}</pre></details>
+        <details><summary>Meta Instagram setup</summary><p>Store <code>META_APP_ID</code>, <code>META_VERIFY_TOKEN</code>, <code>META_APP_SECRET</code> and any required <code>META_ACCESS_TOKEN</code> on the server. Configure the callback URL above, subscribe to message webhooks, and verify the Meta app handshake independently. Inbound signed events are supported; outbound Instagram messaging is not implemented. The UI does not claim a live connection until verified source traffic is received.</p></details>
+        <details><summary>CRM setup</summary><p>Generic inbound REST/webhook adapter. Set the CRM name, API base URL and authentication choice in your server-side integration notes; set the server-only <code>CRM_INGEST_TOKEN</code> and optional <code>CRM_FIELD_MAP</code> in Prewise configuration. Callback URL is <code>/api/v1/ingest/crm</code>. Supported inbound records contain contact and enquiry fields; retries must retain the event ID. The inbound API token is the only implemented authentication option. CRM-specific signatures, remote connection testing and outbound upsert are not implemented.</p></details>
+      </Panel>
+      <Panel title="Integration event history">
         <details>
           <summary>CRM intake · API setup</summary>
           <p>
@@ -903,23 +973,28 @@ function System({ s, act }: Row) {
   );
 }
 function Evaluation({ s, act }: Row) {
+  const [benchmark, setBenchmark] = useState<Row>();
+  useEffect(() => { api("evaluation/benchmark").then(setBenchmark).catch(() => setBenchmark(undefined)); }, []);
+  const records: Row[] = s.evaluation_records || [];
   return (
     <>
       <h1>Evaluation centre</h1>
-      <Panel title="Controlled comparison">
+      <Panel title="Persisted workflow evaluation records">
+        <p>One record per completed workflow, including provider and prompt, extraction validation, deterministic decision, route, latency/tokens when available, fallback attempts, and persistence state. These operational records are not an accuracy benchmark.</p>
+        <Table heads={["Timestamp · event", "Source", "Provider · model", "Prompt", "Validated extraction", "Score", "Route · outcome", "Scenario check", "Performance", "Persistence"]} rows={records.map((r: Row) => [<><small>{r.timestamp ? date(r.timestamp) : "Historical record"}</small><b>{r.event_id}</b><small>{r.execution_id}</small></>, r.source, [r.provider, r.model].filter(Boolean).join(" · "), r.prompt || r.prompt_version, <details><summary>{r.schema_valid ? "Pydantic valid" : "Validation unavailable"}</summary><pre>{JSON.stringify(r.extraction, null, 2)}</pre></details>, r.score ? `${r.score.points}/100 · ${r.score.category} · ${Math.round((r.confidence ?? r.score.confidence ?? 0) * 100)}%` : "—", <>{r.route} · {r.outcome || "—"} · {r.review_state}</>, r.recording_assessment ? <Badge v={r.recording_assessment.status} /> : "Operational record · no expected label", [r.latency_ms != null ? `${r.latency_ms} ms` : "latency n/a", r.total_tokens != null ? `${r.input_tokens ?? "?"}/${r.output_tokens ?? "?"}/${r.total_tokens} tokens in/out/total` : "tokens n/a", r.fallbacks?.length ? `${r.fallbacks.length} prior attempts` : "no fallback"].join(" · "), r.persistence || "persisted"])} />
+      </Panel>
+      <Panel title="Controlled benchmark comparison">
         <p>
-          {s.cases.length} synthetic events × {s.mode === "mock" ? 3 : 2} prompt
-          versions · {s.mode} mode
+          {benchmark ? `${benchmark.case_count} labelled fixtures · ${Object.entries(benchmark.groups || {}).map(([k,v]) => `${k}: ${v}`).join(" · ")}` : "Benchmark metadata unavailable"} · {s.mode} mode
         </p>
         <p>
-          Simulated runs use no model requests. Live comparison pending approval
-          via CLI.
+          Labelled fixtures and expected outcomes stay in this section. Running a controlled batch is a separate operator action; this page does not start evaluations automatically. Synthetic mock runs make no provider requests.
         </p>
         {s.mode === "mock" && (
           <button
             className="primary"
             onClick={() =>
-              confirm("Run three simulated passes on all cases?") &&
+              confirm("Run the offline benchmark against labelled synthetic cases? This creates evaluation records in the selected test database.") &&
               act("evaluate")
             }
           >
@@ -927,7 +1002,7 @@ function Evaluation({ s, act }: Row) {
           </button>
         )}
       </Panel>
-      {s.report?.runs.map((r: Row) => (
+      {s.report?.runs?.map((r: Row) => (
         <Panel key={r.prompt} title={s.report.provider + " · " + r.prompt}>
           <Stats items={r.metrics} />
           <Table
@@ -955,7 +1030,7 @@ function Evaluation({ s, act }: Row) {
               ))
             : "No mismatches recorded"}
         </Panel>
-      )) || <p>No evaluation recorded yet.</p>}
+      )) || <p>No aggregate benchmark run recorded yet. Individual workflow records above remain available.</p>}
     </>
   );
 }

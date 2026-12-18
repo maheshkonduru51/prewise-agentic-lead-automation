@@ -2,6 +2,7 @@ import json
 import os
 import re
 import time
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from backend.domain import BaseLLMProvider, Qualification
@@ -14,12 +15,20 @@ cooldown = {}
 last = {}
 
 
-def config():
-    p = env("GEMINI_ACTIVE_PROFILE", "1")
+class ProviderExecutionError(RuntimeError):
+    """Sanitized provider failure metadata for the persisted workflow audit."""
+
+    def __init__(self, metadata):
+        super().__init__("Live provider execution failed")
+        self.metadata = metadata
+
+
+def config(profile=None):
+    p = str(profile or env("GEMINI_ACTIVE_PROFILE", "1"))
     return {
         "groq": (env("GROQ_MODEL") or "openai/gpt-oss-20b", env("GROQ_API_KEY")),
         "gemini": (
-            env("GEMINI_MODEL") or "gemini-3.6-flash",
+            env(f"GEMINI_MODEL_{p}") or env("GEMINI_MODEL") or "gemini-3.6-flash",
             env("GEMINI_API_KEY_" + p) if p in ("1", "2", "3") else None,
         ),
         "ollama": (
@@ -33,20 +42,29 @@ def config():
     }
 
 
-def enabled(k):
-    return all(config()[k]) and (
+def enabled(k, profile=None):
+    values = config(profile) if k == "gemini" else config()
+    return all(values[k]) and (
         k == "ollama"
         or (
             env("FREE_ONLY_MODE", "true") == "true"
             and env("ALLOW_PAID_API_USAGE", "false") == "false"
-            and approval(k) in env("CONFIRMED_FREE_PROVIDERS", "").split(",")
+            and approval(k, profile=profile)
+            in env("CONFIRMED_FREE_PROVIDERS", "").split(",")
+            and (
+                k != "gemini"
+                or profile in (None, 1, "1")
+                or env(f"GEMINI_PROFILE_{profile}_INDEPENDENT_PROJECT", "false")
+                == "true"
+            )
         )
     )
 
 
-def approval(k):
-    profile = env("GEMINI_ACTIVE_PROFILE", "1") + ":" if k == "gemini" else ""
-    return k + ":" + profile + str(config()[k][0])
+def approval(k, profile=None):
+    selected = str(profile or env("GEMINI_ACTIVE_PROFILE", "1"))
+    profile_part = selected + ":" if k == "gemini" else ""
+    return k + ":" + profile_part + str(config(selected if k == "gemini" else None)[k][0])
 
 
 def profiles():
@@ -55,6 +73,9 @@ def profiles():
             id=str(i),
             name=env(f"GEMINI_PROFILE_{i}_NAME") or f"Google AI Studio Profile {i}",
             configured=bool(env(f"GEMINI_API_KEY_{i}")),
+            model=config(i)["gemini"][0],
+            eligible=enabled("gemini", i),
+            active=str(i) == env("GEMINI_ACTIVE_PROFILE", "1"),
         )
         for i in range(1, 4)
     ]
@@ -62,7 +83,7 @@ def profiles():
 
 def classify(exc):
     code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
-    message = str(exc).lower()
+    message = (str(exc) + " " + type(exc).__name__).lower()
     if any(
         s in message for s in ("safety", "refusal", "content_filter", "blocked content")
     ):
@@ -75,27 +96,50 @@ def classify(exc):
         return "model_unavailable"
     if code in (408, 504) or "timeout" in type(exc).__name__.lower():
         return "timeout"
+    if isinstance(exc, (TimeoutError, ConnectionError, OSError)) or any(
+        word in message
+        for word in (
+            "apiconnectionerror",
+            "connecterror",
+            "connection refused",
+            "connection reset",
+            "name or service not known",
+            "temporary failure in name resolution",
+            "dns resolution",
+            "network is unreachable",
+            "tls handshake",
+            "ssl error",
+            "read timeout",
+            "connect timeout",
+        )
+    ):
+        return "connectivity"
     if str(code).startswith("5"):
         return "server"
-    if isinstance(exc, ValueError):
+    if isinstance(exc, (ValueError, json.JSONDecodeError)) or type(exc).__name__ == "ValidationError":
         return "schema"
-    return "request"
+    return "application"
 
 
 def health():
-    return [
-        dict(
-            name=k,
-            configured=all(v),
-            model=v[0],
-            active=enabled(k) and env("LLM_MODE") == "live",
-            state="cooldown"
-            if cooldown.get(k, 0) > time.time()
-            else last.get(k, "untested"),
-            profile=env("GEMINI_ACTIVE_PROFILE", "1") if k == "gemini" else None,
+    result = []
+    chain = [("groq", None)] + [("gemini", str(i)) for i in (1, 2, 3)] + [("ollama", None)]
+    for provider, profile in chain:
+        values = config(profile) if profile else config()
+        key = f"{provider}:{profile}" if profile else provider
+        result.append(
+            dict(
+                name=provider,
+                configured=all(values[provider]),
+                model=values[provider][0],
+                active=enabled(provider, profile) and env("LLM_MODE", "live") == "live",
+                state="cooldown"
+                if cooldown.get(key, 0) > time.time()
+                else last.get(key, "untested"),
+                profile=profile,
+            )
         )
-        for k, v in config().items()
-    ]
+    return result
 
 
 GROUNDED_VERSIONS = ("v3", "v3_1")
@@ -141,6 +185,8 @@ class GroqProvider(BaseLLMProvider):
             response_format={"type": "json_object"},
         )
         self.tokens = r.usage.total_tokens if r.usage else None
+        self.input_tokens = r.usage.prompt_tokens if r.usage else None
+        self.output_tokens = r.usage.completion_tokens if r.usage else None
         if (
             getattr(r.choices[0].message, "refusal", None)
             or getattr(r.choices[0], "finish_reason", None) == "content_filter"
@@ -150,10 +196,13 @@ class GroqProvider(BaseLLMProvider):
 
 
 class GeminiProvider(BaseLLMProvider):
+    def __init__(self, profile=None):
+        self.profile = str(profile or env("GEMINI_ACTIVE_PROFILE", "1"))
+
     def generate(self, prompt, data):
         from google import genai
 
-        model, key = config()["gemini"]
+        model, key = config(self.profile)["gemini"]
         with genai.Client(
             api_key=key,
             http_options={"timeout": 20000, "retry_options": {"attempts": 1}},
@@ -170,6 +219,12 @@ class GeminiProvider(BaseLLMProvider):
             )
             self.tokens = (
                 r.usage_metadata.total_token_count if r.usage_metadata else None
+            )
+            self.input_tokens = (
+                r.usage_metadata.prompt_token_count if r.usage_metadata else None
+            )
+            self.output_tokens = (
+                r.usage_metadata.candidates_token_count if r.usage_metadata else None
             )
             if getattr(
                 getattr(r, "prompt_feedback", None), "block_reason", None
@@ -210,6 +265,8 @@ class OllamaProvider(BaseLLMProvider):
             think=False,
         )
         self.tokens = (r.eval_count or 0) + (r.prompt_eval_count or 0)
+        self.input_tokens = r.prompt_eval_count
+        self.output_tokens = r.eval_count
         return r.message.content
 
 
@@ -247,9 +304,14 @@ class ProviderManager:
     def __init__(self, clients=None, only=None):
         self.clients = clients
         self.only = only
+        self.results = {}
 
     def qualify(self, x, version):
-        if self.clients is None and env("LLM_MODE", "mock") == "mock":
+        cache_key = (x.source, x.event_id, version)
+        if cache_key in self.results:
+            q, meta = self.results[cache_key]
+            return q.model_copy(deep=True) if q is not None else None, dict(meta)
+        if self.clients is None and env("LLM_MODE", "live") == "mock":
             if version in GROUNDED_VERSIONS:
                 from backend.qualification_v3 import ground
 
@@ -259,69 +321,142 @@ class ProviderManager:
             return evidence(x), dict(
                 provider="simulated", model="rules-1", prompt=version
             )
-        clients = (
-            self.clients
-            if self.clients is not None
-            else {
-                k: c()
-                for k, c in zip(
-                    config(), [GroqProvider, GeminiProvider, OllamaProvider]
-                )
-                if enabled(k)
-                and env("LLM_MODE") == "live"
-                and (not self.only or k == self.only)
-            }
-        )
+        clients = self.clients if self.clients is not None else self._live_clients()
         prompt = prompt_text(version)
         attempts = []
         for k, c in clients.items():
             if cooldown.get(k, 0) > time.time():
+                attempts.append(
+                    dict(provider=k.split(":", 1)[0], profile=k.split(":", 1)[1] if ":" in k else None, status="skipped_cooldown")
+                )
                 continue
-            for i in range(2):
+            started = time.perf_counter()
+            try:
+                # Consent is intake metadata, never qualification prompt content.
+                raw = c.generate(prompt, x.model_dump_json(exclude={"consent"}))
+            except Exception as exc:
+                kind = classify(exc)
+                if kind == "application":
+                    attempts.append(
+                        self._attempt(
+                            k,
+                            kind,
+                            latency_ms=round((time.perf_counter() - started) * 1000),
+                        )
+                    )
+                    raise ProviderExecutionError(
+                        dict(
+                            provider="unavailable",
+                            prompt=version,
+                            attempts=attempts,
+                            mode="live",
+                        )
+                    ) from None
+                last[k] = kind
+                attempts.append(
+                    self._attempt(k, kind, latency_ms=round((time.perf_counter() - started) * 1000))
+                )
+                self._cooldown(k, kind, exc)
+                if kind == "safety":
+                    return None, dict(provider="unavailable", prompt=version, attempts=attempts)
+                # Additional Gemini profiles enter this chain only when they are
+                # explicitly confirmed as independent free projects. Gemini
+                # limits otherwise share project quota, so enabled() excludes
+                # unverified profiles before any inference can reach them.
+                continue
+            latency_ms = round((time.perf_counter() - started) * 1000)
+            c.latency_ms = latency_ms
+
+            try:
+                audit = {}
+                q = parse(raw, x, version, audit=audit)
+            except Exception as exc:
+                kind = classify(exc)
+                if kind != "schema":
+                    attempts.append(self._attempt(k, kind, latency_ms=latency_ms))
+                    raise ProviderExecutionError(
+                        dict(
+                            provider="unavailable",
+                            prompt=version,
+                            attempts=attempts,
+                            mode="live",
+                        )
+                    ) from None
+                last[k] = kind
+                attempts.append(self._attempt(k, kind, latency_ms=latency_ms))
+                continue
+
+            last[k] = "ok"
+            profile = k.split(":", 1)[1] if k.startswith("gemini:") else (
+                env("GEMINI_ACTIVE_PROFILE", "1") if k == "gemini" else None
+            )
+            provider = "gemini" if k.startswith("gemini:") else k
+            model = config(profile if provider == "gemini" else None).get(provider, [provider])[0]
+            meta = dict(
+                raw_confidence=audit["raw_confidence"],
+                adjusted_confidence=q.confidence,
+                provider=provider,
+                model=model,
+                prompt=version,
+                attempts=attempts,
+                tokens=getattr(c, "tokens", None),
+                total_tokens=getattr(c, "tokens", None),
+                input_tokens=getattr(c, "input_tokens", None),
+                output_tokens=getattr(c, "output_tokens", None),
+                profile=profile,
+                latency_ms=latency_ms,
+                mode="live",
+            )
+            self.results[cache_key] = (q.model_copy(deep=True), dict(meta))
+            return q, meta
+        meta = dict(provider="unavailable", prompt=version, attempts=attempts, mode="live")
+        self.results[cache_key] = (None, dict(meta))
+        return None, meta
+
+    def _live_clients(self):
+        if env("LLM_MODE", "live") != "live":
+            return {}
+        candidates = []
+        if enabled("groq"):
+            candidates.append(("groq", GroqProvider))
+        for profile in (1, 2, 3):
+            if enabled("gemini", profile):
+                candidates.append((f"gemini:{profile}", lambda p=profile: GeminiProvider(p)))
+        if enabled("ollama"):
+            candidates.append(("ollama", OllamaProvider))
+        if self.only:
+            candidates = [
+                item for item in candidates
+                if item[0] == self.only or item[0].split(":", 1)[0] == self.only
+            ]
+            if self.only == "gemini":
+                active = str(env("GEMINI_ACTIVE_PROFILE", "1"))
+                candidates = [item for item in candidates if item[0] == f"gemini:{active}"]
+        return {key: factory() for key, factory in candidates}
+
+    @staticmethod
+    def _attempt(key, kind, latency_ms=None):
+        provider, separator, profile = key.partition(":")
+        model = config(profile if provider == "gemini" else None).get(provider, [provider])[0]
+        result = dict(provider=provider, profile=profile if separator else None, model=model, failure=kind)
+        if latency_ms is not None:
+            result["latency_ms"] = latency_ms
+        return result
+
+    @staticmethod
+    def _cooldown(key, kind, exc):
+        headers = getattr(getattr(exc, "response", None), "headers", {})
+        delay = headers.get("retry-after", "")
+        if kind in ("quota", "rate_limit"):
+            try:
+                seconds = max(60, int(delay))
+            except (TypeError, ValueError):
                 try:
-                    raw = c.generate(
-                        prompt
-                        + (
-                            "\nRepair format. Return a single valid JSON object."
-                            if i
-                            else ""
-                        ),
-                        x.model_dump_json(),
-                    )
-                    audit = {}
-                    q = parse(raw, x, version, audit=audit)
-                    last[k] = "ok"
-                    return q, dict(
-                        raw_confidence=audit["raw_confidence"],
-                        adjusted_confidence=q.confidence,
-                        provider=k,
-                        model=config().get(k, [k])[0],
-                        prompt=version,
-                        attempts=attempts,
-                        tokens=getattr(c, "tokens", None),
-                        profile=env("GEMINI_ACTIVE_PROFILE", "1")
-                        if k == "gemini"
-                        else None,
-                    )
-                except Exception as exc:
-                    kind = classify(exc)
-                    last[k] = kind
-                    attempts.append([k, kind])
-                    if kind == "safety":
-                        return None, dict(
-                            provider="unavailable", prompt=version, attempts=attempts
-                        )
-                    if kind in ("quota", "rate_limit"):
-                        delay = getattr(
-                            getattr(exc, "response", None), "headers", {}
-                        ).get("retry-after", "")
-                        cooldown[k] = time.time() + (
-                            max(60, int(delay)) if delay.isdigit() else 86400
-                        )
-                        break
-                    if kind in ("request", "authentication", "model_unavailable"):
-                        break
-                    if not i:
-                        stage("Qualify", True)
-                        time.sleep(0.25 * 2**i)
-        return None, dict(provider="unavailable", prompt=version, attempts=attempts)
+                    seconds = max(60, int(parsedate_to_datetime(delay).timestamp() - time.time()))
+                except (TypeError, ValueError, OverflowError):
+                    seconds = 86400
+        elif kind in ("connectivity", "timeout", "server"):
+            seconds = 120
+        else:
+            seconds = 3600
+        cooldown[key] = time.time() + seconds
