@@ -1,8 +1,8 @@
 # Architecture guide
 
-The [README](../../README.md) embeds five PNG diagrams. Open the standalone HTML files locally for a closer look. Each has a Mermaid source and JSON diagram definition in this directory.
+The [README](../../README.md) embeds the current Prewise operations architecture. Open [the interactive Archify HTML](prewise-lead-operations.html), [editable source](prewise-lead-operations.archify.json), [SVG](prewise-lead-operations.svg) or [PNG](prewise-lead-operations.png). The evidence is pinned to the source commit in the Archify metadata.
 
-| View | What to trace |
+| Existing view | What to trace |
 | --- | --- |
 | [System](system.html) | The console calls FastAPI. Simulators and token-protected CRM intake share the same processing path. Vendor adapters remain future work. |
 | [Workflow](workflow.html) | The receipt survives a later processing rollback. A repeated event key can return its original result. |

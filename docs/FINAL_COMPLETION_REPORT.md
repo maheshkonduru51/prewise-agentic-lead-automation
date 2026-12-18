@@ -27,12 +27,13 @@ Expected labels are omitted from the incoming state payload and user/model input
 | Full Python test suite | 168 passed, 0 failed |
 | Browser acceptance | Four recording cases, six application pages, 1440/820/390 px checks passed |
 | TypeScript check | Passed with `tsc --noEmit` |
-| Vite production build | Passed; Vite reports the existing large JavaScript chunk advisory (~717 kB minified) |
+| Vite production build | Passed; Vite reports the existing large JavaScript chunk advisory (~719 kB minified) |
 | New queue and evaluation persistence | Passed; expected labels omitted from operational API; an execution record stores with the workflow; C04 reviewed with provider `rules` |
 | Website authentication/consent and Instagram webhook signature tests | Passed |
 | Live inference during this task | None |
 | Supabase writes during this task | None |
 | External messages or bookings | None |
+| Archify architecture | Validated and delivered; showcase gates passed, responsive browser captures passed, dark desktop image visually inspected |
 
 Earlier PostgreSQL readiness work documented read-only health, schema, RLS and migration checks, a rolled-back synthetic insert/read test, and four previously approved synthetic demonstration records. This task uses the existing `evaluation_results` table and introduces no schema migration. Recheck the running app health after its required code reload; do not run a migration or new live test as part of screen recording setup.
 
@@ -47,8 +48,9 @@ The existing preview video has been preserved at [archive/Prewise-demo-previous-
 - Application: [http://127.0.0.1:8011/](http://127.0.0.1:8011/)
 - Health: [http://127.0.0.1:8011/health](http://127.0.0.1:8011/health)
 - README: [../README.md](../README.md)
-- Architecture: [README system architecture](../README.md#system-architecture)
+- Architecture: [Interactive Archify diagram](architecture/prewise-lead-operations.html) · [PNG](architecture/prewise-lead-operations.png) · [SVG](architecture/prewise-lead-operations.svg) · [editable source](architecture/prewise-lead-operations.archify.json)
 - Git branch: `main`
-- GitHub publication and SHA: to be recorded after the final diff review and push.
+- GitHub publication: final reviewed changes are being pushed to the existing `main` branch; the published SHA will be included in the completion message.
+- Post-restart health: `ok`; Supabase PostgreSQL connected; application mode `live`; four recording cases available; no test run was initiated.
 
 Keep the app local and do not open provider credential/account settings while recording. Exact manual click steps are in [demo.md](demo.md).

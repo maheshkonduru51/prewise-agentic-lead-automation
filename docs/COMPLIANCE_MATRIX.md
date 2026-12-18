@@ -27,10 +27,10 @@ This matrix compares the original candidate assignment and the invitation email 
 | Compare at least two prompt versions/models on same data | Partial | Separate controlled offline prompt comparisons; historical single-case hosted records | `docs/testing/v3_1/comparison.md`, `docs/evaluation_report.md` | No controlled live multi-prompt full-dataset comparison; do not rank prompts from one case |
 | Cost per lead and representative live latency | Missing | Provider token counts/latency are recorded when returned; cost field unavailable in offline report | Historical single-case live observations | Add current pricing and provider billing data, then measure authorized representative traffic; no fabricated estimate |
 | Prompt pack, schemas, scoring rubric, mini PRD and reflection | Complete | `prompts/`, `backend/domain.py`, `rubric.json`, `docs/mini_prd.md`, `docs/scoring_rubric.md`, `docs/reflection.md` | Repository files and regression suite | Owner should be able to explain and defend design choices |
-| Architecture diagram with editable source and export | Complete after publication | Archify source and SVG/PNG under `docs/architecture/` | README embeds exported diagram; source citations point to committed code | Review rendered image on GitHub after push |
+| Architecture diagram with editable source and export | Complete | Archify source, interactive HTML, SVG and PNG under `docs/architecture/` | README embeds PNG; source citations pin the implementation commit; Archify checks passed and dark desktop image inspected | Verify hosted preview after publication |
 | Genuine 3–5 minute screen recording | Missing / pending owner recording | README states “Final user-recorded demonstration video: pending upload.” Existing preview archived separately | `docs/demo.md` has exact manual sequence | Owner manually records four cases and uploads `docs/Prewise-demo.mp4` |
 | Full automated tests and frontend checks | Complete for this revision | Tests isolate SQLite/mock; typecheck and Vite build | See `docs/FINAL_COMPLETION_REPORT.md` for actual run totals | Re-run after any owner changes |
-| Public GitHub repository | Pending publication | Existing remote and main branch retained | Final report will record pushed commit and remote verification | Publish only after final review and test pass |
+| Public GitHub repository | Authorized publication in progress | Existing remote and `main` branch retained | Final completion report will include final remote revision | Push the reviewed documentation and architecture assets |
 
 ## Limits that affect assignment claims
 
@@ -47,3 +47,7 @@ This matrix compares the original candidate assignment and the invitation email 
 - [Original 36-case benchmark results](testing/submission/report.md)
 - [Security boundaries](security.md)
 - [Manual screen recording guide](demo.md)
+
+## Final architecture artifact
+
+The repository-backed architecture overview is available as [interactive HTML](architecture/prewise-lead-operations.html), [PNG](architecture/prewise-lead-operations.png), [SVG](architecture/prewise-lead-operations.svg) and [editable Archify JSON](architecture/prewise-lead-operations.archify.json). Archify validation, delivery and automated browser checks passed; the dark desktop capture was visually inspected. Sources are pinned to revision `abd2bffa94496569b4ada88dfecc5b6a3d2eb81d`.
