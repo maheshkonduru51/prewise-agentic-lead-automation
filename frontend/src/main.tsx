@@ -61,20 +61,55 @@ const date = (s: string) =>
     "en-IN",
     { dateStyle: "medium", timeStyle: "short" },
   );
+const operatorMode = import.meta.env.PROD && window.location.pathname.startsWith("/operator");
+const reviewerMode = import.meta.env.PROD && !operatorMode;
+let demoSession: Promise<void> | undefined;
+async function demoCall(path: string, body?: unknown) {
+  const response = await fetch("/api/demo/" + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? {} : {"Content-Type":"application/json", "X-Reviewer-Request":"1"},
+    body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store"
+  });
+  const data = await response.json();
+  if (!response.ok) throw Error(typeof data.detail === "string" ? data.detail : "Reviewer service unavailable");
+  return data;
+}
+async function ensureDemoSession() {
+  if (!demoSession) demoSession = (async () => {
+    const response = await fetch("/api/demo/session", {cache:"no-store"});
+    if (response.status === 401) await demoCall("session", {});
+    else if (!response.ok) throw Error("Reviewer session unavailable");
+  })().catch(e => { demoSession = undefined; throw e; });
+  return demoSession;
+}
+let operatorToken = "";
 async function api(path: string, body?: unknown, trace?: string) {
+  if (reviewerMode) {
+    await ensureDemoSession();
+    if (path === "state") return demoCall("state");
+    if (path === "evaluation/benchmark") return demoCall("benchmark-metadata");
+    if (/^leads\/\d+$/.test(path) && body === undefined) return demoCall(path);
+    throw Error("Operator actions are unavailable in the public reviewer workspace");
+  }
+  const headers = {
+    ...(operatorToken ? { Authorization: `Bearer ${operatorToken}` } : {}),
+    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    ...(trace ? { "X-Workflow": trace } : {}),
+  };
   const r = await fetch(
     (import.meta.env.VITE_API_URL || "") + "/api/v1/" + path,
     body === undefined
-      ? {}
+      ? { headers }
       : {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(trace ? { "X-Workflow": trace } : {}),
-          },
+          headers,
           body: JSON.stringify(body),
         },
   );
+  if (r.status === 401 && operatorToken) {
+    operatorToken = "";
+    window.dispatchEvent(new Event("operator-logout"));
+  }
   const v = await r.json();
   if (!r.ok)
     throw Error(
@@ -880,6 +915,56 @@ function PlayPage({ s, refresh }: Row) {
   );
 }
 
+function ReviewerPlay({ s, refresh }: Row) {
+  const [source, setSource] = useState("all");
+  const [selected, select] = useState("hot");
+  const [result, setResult] = useState<Row>();
+  const [busy, wait] = useState(false);
+  const [stage, setStage] = useState("");
+  const [err, error] = useState("");
+  const queue: Row[] = s.incoming_queue.filter((a: Row) => source === "all" || a.source === source);
+  const current = queue.find(a => a.id === selected) || queue[0];
+  async function run() {
+    if (!current) return;
+    wait(true); error(""); setResult(undefined); setStage("Capture");
+    let timer: ReturnType<typeof setInterval> | undefined;
+    try {
+      const created = await demoCall("run", {sample_id:current.id});
+      timer = setInterval(() => demoCall("runs/" + created.id).then((r: Row) => setStage(r.stage)).catch(() => {}), 1000);
+      const execution = await demoCall("runs/" + created.id + "/execute", {});
+      if (execution.result) setResult({...execution.result, profile:execution.result.event_profile});
+      if (execution.state === "failed") error("Live qualification failed. No successful inference is implied.");
+      await refresh();
+    } catch (e) { error(String(e)); }
+    finally { if (timer) clearInterval(timer); wait(false); }
+  }
+  const stages = ["Capture","Normalize","Deduplicate","Qualify","Store","Score","Route","Act"];
+  return <>
+    <h1>Incoming Enquiries</h1><p>Synthetic source simulators · Live qualification · Outbound actions simulated</p>
+    <div className="flowPanel"><div className="flowHeader"><span><Workflow /> Event pipeline</span><span role="status">{busy ? "Processing · " + stage : result ? "Completed" : "Ready"}</span></div>
+      <div className="pipeline">{stages.map((v,i) => <div key={v} className={result ? "done" : busy && v === stage ? "pulse" : ""}><span>{result ? <Check size={17}/> : i+1}</span>{v}</div>)}</div>
+    </div>
+    <div className="pair"><Panel title="Incoming enquiry">
+      <div className="toolbar sourceTabs">{["all","website","instagram","crm"].map(v => <button key={v} disabled={busy} className={source===v ? "active":""} onClick={() => {setSource(v); select(s.incoming_queue.find((a: Row) => v==="all" || a.source===v)?.id); setResult(undefined);}}>{v==="all" ? "All Sources" : v==="crm" ? "CRM" : v[0].toUpperCase()+v.slice(1)}</button>)}</div>
+      <Table heads={["Enquiry","Source","Status",""]} rows={queue.map(a => [a.title,a.source,<Badge v={a.status}/>,<button disabled={busy} onClick={() => {select(a.id);setResult(undefined);error("");}}>Select</button>])}/>
+      {current && <><p>Selected · {current.title} · {current.source}</p><label>Message<textarea readOnly value={current.text}/></label>
+      <button className="primary" disabled={busy} onClick={run}><Play/> {busy ? "Processing…" : "Run workflow"}</button></>}
+    </Panel><Panel title="Execution trace">
+      {err && <p role="alert">{err}</p>}
+      {result ? <><div className="decisionCard"><strong>{result.score.points}<small> / 100</small></strong><Badge v={result.score.category}/></div>
+        <ProviderTrace model={result.model}/><p>{result.decision?.explanation}</p>
+        <Link to={"/leads/"+result.id}>Open lead <ChevronRight/></Link></> : <p>{busy ? "Processing · " + stage : "Waiting for input"}</p>}
+    </Panel></div>
+    {result && <><Result r={result}/><Panel title="Final JSON"><pre>{JSON.stringify(result,null,2)}</pre></Panel></>}
+  </>;
+}
+function ReviewerSystem({ s }: Row) {
+  return <><h1>System & audit</h1><div className="pair"><Providers s={s}/>
+    <Panel title="Environment"><Facts data={{database:s.database, connection:s.database_status, mode:"Live inference", delivery:"Simulation only", access:"Public synthetic reviewer session"}}/></Panel></div>
+    <Panel title="Source connections"><Table heads={["Source","Status","Scope"]} rows={s.source_connections.map((a: Row) => [a.source,a.status,a.detail])}/></Panel>
+    <Panel title="Decision log"><Table heads={["Time","Lead","Provider","Model","Route"]} rows={s.audit.map((a: Row) => [date(a.created),<Link to={"/leads/"+a.lead_id}>#{a.lead_id}</Link>,a.model?.provider,a.model?.model,a.route])}/></Panel>
+  </>;
+}
 function System({ s, act }: Row) {
   return (
     <>
@@ -1116,7 +1201,7 @@ function App() {
           ))}
         </nav>
         <footer>
-          Prewise Digital<small>Lead operations · Local</small>
+          Prewise Digital<small>{reviewerMode ? "Public reviewer demo · Synthetic data" : "Lead operations"}</small>
         </footer>
       </aside>
       <main>
@@ -1126,6 +1211,15 @@ function App() {
             {nav.find(([url]) => path === url)?.[1] || "Lead detail"}
           </b>
           <div className="toolbar">
+            {operatorToken && <button onClick={async () => {
+              const token = operatorToken;
+              window.dispatchEvent(new Event("operator-logout"));
+              try {
+                await fetch((import.meta.env.VITE_API_URL || "") + "/auth/logout", {
+                  method: "POST", headers: { Authorization: `Bearer ${token}` },
+                });
+              } catch { /* The local session is already cleared. */ }
+            }}>Log out</button>}
             <Link to="/leads" aria-label="Find leads">
               <Search />
             </Link>
@@ -1133,7 +1227,7 @@ function App() {
               {dark ? <Sun /> : <Moon />}
             </button>
             <Badge
-              v={s?.mode === "mock" ? "Mock mode" : s?.mode || "Loading"}
+              v={reviewerMode ? "LIVE · Reviewer demo" : s?.mode === "mock" ? "Mock mode" : s?.mode || "Loading"}
             />
             <button aria-label="Refresh" onClick={refresh}>
               <RefreshCw />
@@ -1154,13 +1248,13 @@ function App() {
                 />
                 <Route
                   path="/play"
-                  element={<PlayPage s={s} refresh={refresh} />}
+                  element={reviewerMode ? <ReviewerPlay s={s} refresh={refresh} /> : <PlayPage s={s} refresh={refresh} />}
                 />
                 <Route
                   path="/evaluation"
                   element={<Evaluation s={s} act={act} />}
                 />
-                <Route path="/system" element={<System s={s} act={act} />} />
+                <Route path="/system" element={reviewerMode ? <ReviewerSystem s={s} /> : <System s={s} act={act} />} />
               </Routes>
             </fieldset>
           ) : (
@@ -1171,8 +1265,41 @@ function App() {
     </>
   );
 }
+function OperatorGate() {
+  const [authenticated, setAuthenticated] = useState(!import.meta.env.PROD);
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  useEffect(() => {
+    const logout = () => { operatorToken = ""; setAuthenticated(!import.meta.env.PROD); };
+    window.addEventListener("operator-logout", logout);
+    return () => window.removeEventListener("operator-logout", logout);
+  }, []);
+  if (authenticated) return <App />;
+  return <main><article><section><h1>Prewise operator login</h1>
+    <form onSubmit={async e => {
+      e.preventDefault();
+      const form = new FormData(e.currentTarget);
+      setPending(true); setMessage("");
+      try {
+        const response = await fetch((import.meta.env.VITE_API_URL || "") + "/auth/login", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
+        });
+        if (!response.ok) throw Error();
+        const result = await response.json();
+        if (!result.access_token) throw Error();
+        operatorToken = result.access_token;
+        setAuthenticated(true);
+      } catch { setMessage("Login failed or authentication is unavailable."); }
+      finally { setPending(false); }
+    }}>
+      <p><label>Email <input name="email" type="email" autoComplete="username" required /></label></p>
+      <p><label>Password <input name="password" type="password" autoComplete="current-password" required /></label></p>
+      <button disabled={pending}>Log in</button><p role="alert">{message}</p>
+    </form></section></article></main>;
+}
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
-    <App />
+  <BrowserRouter basename={operatorMode ? "/operator" : "/"}>
+    {reviewerMode ? <App /> : <OperatorGate />}
   </BrowserRouter>,
 );

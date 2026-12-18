@@ -22,3 +22,5 @@ providers.env
 *.sqlite*
 *.pem
 *.key
+.vercel
+.env*

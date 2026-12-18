@@ -35,6 +35,8 @@ engine = create_engine(
     url,
     hide_parameters=True,
     pool_pre_ping=True,
+    **({"connect_args": {"prepare_threshold": None}, "pool_size": 2, "max_overflow": 3}
+       if os.getenv("VERCEL") == "1" and url.drivername.startswith("postgresql") else {}),
 )
 Session = sessionmaker(engine, expire_on_commit=False)
 

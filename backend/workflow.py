@@ -19,6 +19,7 @@ from backend.progress import request_id
 from backend.intent import assess
 from backend.db import QualificationRecord, FollowUp, Integration
 from backend.rules import R, enrich, evidence, safety, score, needs_review
+from backend.coordination import has_stop, lease, stop_signal
 
 lock = RLock()
 consent_lock = RLock()
@@ -26,21 +27,32 @@ pending_stops = Counter()
 
 
 @contextmanager
-def register_stop(keys):
+def register_stop(keys, operation=None):
     """Make an incoming stop visible even while qualification holds the worker lock."""
-    with consent_lock:
-        pending_stops.update(keys)
-    try:
-        yield
-    finally:
+    with stop_signal(keys, operation if operation is not None else str(uuid4())):
         with consent_lock:
-            pending_stops.subtract(keys)
-            for key in keys:
-                if not pending_stops[key]:
-                    del pending_stops[key]
+            pending_stops.update(keys)
+        try:
+            yield
+        finally:
+            with consent_lock:
+                pending_stops.subtract(keys)
+                for key in keys:
+                    if not pending_stops[key]:
+                        del pending_stops[key]
 
 
 def stop_waiting(s, lead):
+    keys = [lead.id, lead.email, lead.phone]
+    if has_stop(s, keys):
+        return True
+    if not pending_stops:
+        from backend.coordination import enabled
+        if not enabled():
+            return False
+    senders = [("sender", r.raw["sender"]) for r in s.query(Receipt).filter_by(lead_id=lead.id) if "sender" in r.raw]
+    if has_stop(s, senders):
+        return True
     with consent_lock:
         if not pending_stops:
             return False
@@ -520,10 +532,11 @@ def ingest(data, factory=Session, manager=None, version="v3", retry=False):
                 if conflict:
                     raise HTTPException(409, "Event key reused with different payload")
                 with factory.begin() as s:
-                    r = s.query(Receipt).filter_by(key=key).with_for_update().one()
-                    if r.result:
-                        return dict(r.result, replay=True)
-                    return process(s, r, manager, version, False)
+                    with lease(s):
+                        r = s.query(Receipt).filter_by(key=key).with_for_update().one()
+                        if r.result:
+                            return dict(r.result, replay=True)
+                        return process(s, r, manager, version, False)
             except SQLAlchemyError:
                 stage("Store", True)
                 logging.error(json.dumps(dict(error="storage", attempt=i + 1)))

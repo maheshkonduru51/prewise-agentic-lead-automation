@@ -6,10 +6,12 @@ import time
 from collections import Counter
 from collections import defaultdict, deque
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -39,9 +41,47 @@ import secrets
 from backend.progress import request_id, stage, states
 from backend.providers import health as provider_health
 from backend.providers import profiles
+from backend.coordination import lease
 from backend.workflow import dispatch, ingest, lock, move, register_stop, ensure_review
+from backend.operator_auth import auth_request, login, production, verify_operator
 
-app = FastAPI(title="Prewise Digital")
+if os.getenv("VERCEL") == "1" and not os.getenv("UI_ORIGIN"):
+    host = (os.getenv("VERCEL_PROJECT_PRODUCTION_URL") if os.getenv("VERCEL_ENV") == "production" else None) or os.getenv("VERCEL_URL")
+    if host:
+        os.environ["UI_ORIGIN"] = "https://" + host
+
+if production():
+    origin = os.getenv("UI_ORIGIN", "")
+    parsed_origin = urlparse(origin)
+    if (parsed_origin.scheme != "https" or not parsed_origin.hostname or
+        parsed_origin.path or parsed_origin.query or parsed_origin.fragment or
+        parsed_origin.username or "*" in origin):
+        raise RuntimeError("Production requires one exact HTTPS UI_ORIGIN")
+    if os.getenv("FREE_ONLY_MODE", "").lower() != "true" or os.getenv("ALLOW_PAID_API_USAGE", "").lower() != "false":
+        raise RuntimeError("Production requires free-only mode and paid API usage disabled")
+
+app = FastAPI(title="Prewise Digital", docs_url=None if production() else "/docs",
+              redoc_url=None if production() else "/redoc",
+              openapi_url=None if production() else "/openapi.json")
+
+
+@app.post("/auth/login")
+def operator_login(data: dict):
+    email, password = data.get("email"), data.get("password")
+    if not isinstance(email, str) or not isinstance(password, str) or len(email) > 254 or len(password) > 1024:
+        raise HTTPException(422, "Invalid login")
+    return login(email, password)
+
+
+@app.post("/auth/logout")
+def operator_logout(request: Request):
+    authorization = request.headers.get("authorization", "")
+    token = authorization[7:] if authorization.startswith("Bearer ") else ""
+    verify_operator(token)
+    auth_request("POST", "logout?scope=local", token=token)
+    return {"status": "signed out"}
+
+
 def website_allowed_origins():
     return [
         value.strip().rstrip("/")
@@ -50,16 +90,6 @@ def website_allowed_origins():
     ]
 
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=list(
-        dict.fromkeys(
-            [os.getenv("UI_ORIGIN", "http://localhost:5173"), *website_allowed_origins()]
-        )
-    ),
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-Workflow", "X-Website-Token", "X-CRM-Token", "X-Hub-Signature-256"],
-)
 
 
 # Operator setup stores nonsecret metadata privately. Credentials remain in the
@@ -121,11 +151,19 @@ def save_source_setup(source: str, data: dict):
 
 @app.get("/api/v1/progress/{key}")
 async def progress(key: str):
-    return states.get(key, {})
+    from backend.progress import get_progress
+    return get_progress(key)
 
 
 @app.get("/health")
 def health():
+    if production():
+        try:
+            with Session() as s:
+                s.execute(text("select 1"))
+        except SQLAlchemyError:
+            raise HTTPException(503, "Storage unavailable") from None
+        return {"status": "ok", "database_status": "connected"}
     with Session() as s:
         s.execute(text("select id from leads limit 1"))
     host = engine.url.host or ""
@@ -250,15 +288,53 @@ async def instagram_webhook(request: Request):
 
 
 hits = defaultdict(deque)
+production_hits = defaultdict(deque)
 
 
 @app.middleware("http")
 async def guard(request, call_next):
+    if production():
+        path = request.url.path
+        if request.method != "OPTIONS" and path != "/health":
+            client = request.client.host if request.client else "unknown"
+            if client not in production_hits and len(production_hits) >= 10000:
+                cutoff = time.monotonic() - 60
+                for key in list(production_hits):
+                    if not production_hits[key] or production_hits[key][-1] < cutoff:
+                        del production_hits[key]
+                if len(production_hits) >= 10000:
+                    return JSONResponse({"detail": "Rate limit unavailable"}, 503)
+            queue = production_hits[client]
+            now = time.monotonic()
+            while queue and queue[0] < now - 60:
+                queue.popleft()
+            if len(queue) >= 60:
+                return JSONResponse({"detail": "Try again in one minute"}, 429)
+            queue.append(now)
+        intake = path in {"/api/v1/ingest/website", "/api/v1/ingest/crm", "/api/v1/integrations/instagram/webhook"}
+        public = path in {"/health", "/auth/login"} or path.startswith("/api/demo/") or intake or request.method == "OPTIONS"
+        if not public:
+            authorization = request.headers.get("authorization", "")
+            token = authorization[7:] if authorization.startswith("Bearer ") else ""
+            try:
+                await run_in_threadpool(verify_operator, token)
+            except HTTPException as exc:
+                return JSONResponse({"detail": exc.detail}, exc.status_code)
+        if path.startswith("/api/v1/source-setup/") and request.method != "GET":
+            return JSONResponse({"detail": "Configure production credentials in the server environment"}, 403)
+    if request.url.path.startswith("/api/demo/") and request.method == "POST":
+        body = bytearray()
+        async for chunk in request.stream():
+            body.extend(chunk)
+            if len(body) > 2048:
+                return JSONResponse({"detail": "Request too large"}, 413)
+        request._body = bytes(body)
     if request.method == "POST":
         origin = request.headers.get("origin")
         if origin and origin not in (
             str(request.base_url).rstrip("/"),
             os.getenv("UI_ORIGIN", "http://localhost:5173"),
+            "https://" + os.getenv("VERCEL_URL", ""),
         ) and origin not in website_allowed_origins():
             return JSONResponse({"detail": "Origin rejected"}, 403)
         key = request.headers.get("x-workflow", "")
@@ -272,7 +348,11 @@ async def guard(request, call_next):
         if len(q) >= 60:
             return JSONResponse({"detail": "Try again in one minute"}, 429)
         q.append(now)
-        if int(request.headers.get("content-length", "0")) > 24000:
+        try:
+            content_length = int(request.headers.get("content-length", "0"))
+        except ValueError:
+            return JSONResponse({"detail": "Invalid request size"}, 400)
+        if content_length > 24000:
             return JSONResponse({"detail": "Payload too large"}, 413)
         size = 0
         chunks = []
@@ -282,7 +362,14 @@ async def guard(request, call_next):
                 return JSONResponse({"detail": "Payload too large"}, 413)
             chunks.append(chunk)
         request._body = b"".join(chunks)
-    return await call_next(request)
+    response = await call_next(request)
+    if production():
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -327,6 +414,8 @@ def recording_queue_status(events):
 
 @app.get("/demo-readiness")
 def demo_readiness():
+    if production():
+        raise HTTPException(404, "Not found")
     return {"status": "ready", "mode": os.getenv("LLM_MODE", "live"),
             "database": health()["database_target"], "queue_count": len(public_recording_queue()),
             "provider_order": ["groq", "gemini:1", "gemini:2", "gemini:3", "ollama"]}
@@ -449,7 +538,7 @@ def state():
         return dict(
             leads=leads,
             mode=os.getenv("LLM_MODE", "live"),
-            database=health()["database_target"],
+            database="Supabase PostgreSQL" if production() else health()["database_target"],
             database_status="connected",
             providers=provider_health(),
             profiles=profiles(),
@@ -527,9 +616,10 @@ def detail(lid: int):
 @app.post("/api/v1/leads/{lid}/{action}")
 def update(lid: int, action: str):
     with (
-        register_stop([lid] if action in ("OPTED_OUT", "HANDED_OVER") else []),
+        register_stop([lid] if action in ("OPTED_OUT", "HANDED_OVER") else [], operation=f"operator:{lid}:{action}"),
         lock,
         Session.begin() as s,
+        lease(s),
     ):
         l = s.get(Lead, lid)
         if (
@@ -587,7 +677,7 @@ def recover(eid: int):
 
 @app.post("/api/v1/retry/{eid}")
 def retry(eid: int):
-    with lock, Session.begin() as s:
+    with lock, Session.begin() as s, lease(s):
         error = s.get(Error, eid)
         if not error or error.state != "open":
             raise HTTPException(409, "No open error")
@@ -630,3 +720,18 @@ def evaluate_mock():
     if os.getenv("LLM_MODE", "live") != "mock":
         raise HTTPException(403, "Live evaluations require CLI approval")
     return run()
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(
+        dict.fromkeys(
+            ([os.environ["UI_ORIGIN"]] if production() else
+             [os.getenv("UI_ORIGIN", "http://localhost:5173"), *website_allowed_origins()])
+        )
+    ),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization", "X-Workflow", "X-Website-Token", "X-CRM-Token", "X-Hub-Signature-256"],
+)
+from backend.reviewer import router as reviewer_router
+app.include_router(reviewer_router)
