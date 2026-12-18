@@ -23,7 +23,7 @@ Open **Incoming Enquiries** and process one case at a time using All Sources or 
 
 The React console sends synthetic Instagram-style DMs, website enquiries and CRM records to FastAPI. Real website and CRM intake endpoints are server-authenticated. Instagram webhook events require Meta verification and HMAC signature validation. SQLAlchemy stores receipts, profiles, decisions, audit, review and per-execution evaluation records in Supabase PostgreSQL in normal LIVE runtime; isolated tests use SQLite. Operators inspect review history and simulated outbox from the same console.
 
-![Prewise source intake, safety-first qualification, persistence, human review, simulated action and per-run evaluation](docs/architecture/prewise-agentic-lead-operations.png)
+![Prewise source intake, safety-first qualification, persistence, human review, simulated action and per-run evaluation](docs/architecture/images/prewise-digital-lead-operations-architecture.png)
 
 [Open the interactive Archify diagram](docs/architecture/prewise-agentic-lead-operations.html) · [Editable Archify source](docs/architecture/prewise-agentic-lead-operations.archify.json) · [SVG export](docs/architecture/prewise-agentic-lead-operations.svg)
 
