@@ -8,7 +8,7 @@ Prewise helps sales operators decide which enquiries need a conversation, which 
 
 ## Incoming enquiry demonstration
 
-[Manual recording steps](docs/demo.md) · [Architecture guide](docs/architecture/brief.md)
+[Architecture diagram](docs/architecture/images/prewise-digital-lead-operations-architecture.png)
 
 Open **Incoming Enquiries** and process one case at a time using All Sources or a source and status filter. Connect Source saves server-side setup and credentials. The queue contains 33 synthetic enquiries. The separate recording queue has 33 synthetic source events; the dropdown shows only ID and source. Expected labels stay server-side and are compared only after completion. Each run persists an operational evaluation record. The original labelled C01–C36 benchmark remains separate in Evaluation Centre.
 
@@ -23,11 +23,13 @@ Open **Incoming Enquiries** and process one case at a time using All Sources or 
 
 The React console sends synthetic Instagram-style DMs, website enquiries and CRM records to FastAPI. Real website and CRM intake endpoints are server-authenticated. Instagram webhook events require Meta verification and HMAC signature validation. SQLAlchemy stores receipts, profiles, decisions, audit, review and per-execution evaluation records in Supabase PostgreSQL in normal LIVE runtime; isolated tests use SQLite. Operators inspect review history and simulated outbox from the same console.
 
-![Prewise source intake, safety-first qualification, persistence, human review, simulated action and per-run evaluation](docs/architecture/prewise-agentic-lead-operations.png)
+![Prewise source intake, safety-first qualification, persistence, human review, simulated action and per-run evaluation](docs/architecture/images/prewise-digital-lead-operations-architecture.png)
 
-[Open the interactive Archify diagram](docs/architecture/prewise-agentic-lead-operations.html) · [Editable Archify source](docs/architecture/prewise-agentic-lead-operations.archify.json) · [SVG export](docs/architecture/prewise-agentic-lead-operations.svg)
+![Lead operations overview](docs/architecture/images/prewise-lead-operations.png)
 
 ## Enquiry-to-decision workflow
+
+![Enquiry to decision](docs/architecture/images/enquiry-to-decision.png)
 
 1. **Capture once.** Normalize the payload and persist a source-scoped event key. Exact replays return the saved result. Conflicting reuse returns HTTP 409.
 2. **Resolve identity.** Match normalized email or phone across sources. Preserve known details when later values are absent. Conflicting identifiers require review.
@@ -35,29 +37,31 @@ The React console sends synthetic Instagram-style DMs, website enquiries and CRM
 4. **Score and route.** The [rubric](docs/scoring_rubric.md) assigns Hot at 75+, Warm at 45–74 and Cold below 45. Consent, safety and the 65% decision-confidence gate can override the ordinary action.
 5. **Record the outcome.** Save the decision, activity and any review or draft. The default cap is two simulated sends per lead. Cold parking preserves history. Opt-out blocks later automated outreach across recognized identities.
 
-![Enquiry flowing from capture and identity matching through qualification and weighted scoring to simulation, suppression or handover](docs/architecture/images/enquiry-to-decision.png)
 
 ## Qualification and provider architecture
 
+![Qualification policy](docs/architecture/images/qualification-policy.png)
+
 Normal runtime is LIVE and uses eligible provider adapters in order: Groq, Gemini profiles 1–3, then local Ollama. The new recording queue explicitly uses Qualification V3.1; historic benchmark replay and prompt files remain intact. Pydantic validates the response shape and the backend checks supporting evidence. Python computes score and route. If all live providers fail, no mock extraction is substituted; the workflow enters its failure and review path. All external sends remain simulated.
 
-![Provider manager with deterministic offline mode, Groq primary, sequential Gemini and Ollama fallback, validation and human review](docs/architecture/images/qualification-policy.png)
 
 ## Error recovery and human control
+
+![Error recovery and human control](docs/architecture/images/error-recovery-and-human-control.png)
 
 A committed receipt allows recovery after a processing rollback. If the initial write fails, the sender must replay the event. Bounded qualification attempts can end in an error record and human review. Operators can inspect failures, retry eligible work, hand over, close or suppress a lead.
 
 Opt-out and handover suppress outstanding work. Dispatch checks the lead again before simulation. Rejected operator transitions leave audit evidence. An open review represents queue ownership, with no named assignee.
 
-![Recovery paths for pending receipts, opt-out, sensitive input, provider failures and simulated delivery errors](docs/architecture/images/error-recovery-and-human-control.png)
 
 ## Database design
 
+![Lead operations data model](docs/architecture/images/lead-operations-data-model.png)
+
 A lead links to many events, activities and reviews. Each event preserves the raw payload, normalized data and result. A unique event reference permits at most one outbox row. Audit logs and processing errors explain decisions and recovery. Evaluation runs have separate summaries.
 
-![Core relationships between leads, events, activities, human reviews, outbox entries, audit logs, errors and evaluations](docs/architecture/images/lead-operations-data-model.png)
 
-The diagram shows eight core tables. The [full model](backend/db.py) also includes `qualifications`, `follow_ups` and `integration_connections`. The backend passed a read-only PostgreSQL health check. Earlier write tests used rollback. Committed remote persistence remains unverified. See the [database guide](database/README.md) for migration and selection rules.
+The [full model](backend/db.py) also includes `qualifications`, `follow_ups` and `integration_connections`. The backend passed a read-only PostgreSQL health check. Earlier write tests used rollback. Committed remote persistence remains unverified. See the [database guide](database/README.md) for migration and selection rules.
 
 ## Technology and source map
 
@@ -142,7 +146,7 @@ Before a pilot, add operator access controls, retention policies, signed source 
 
 ## Assignment deliverables
 
-[Mini PRD](docs/mini_prd.md) · [Editable architecture source and exports](docs/architecture/) · [Prompt pack and schemas](docs/prompt_pack/README.md) · [Scoring rubric](docs/scoring_rubric.md) · [Evaluation](docs/evaluation_report.md) · [Reflection](docs/reflection.md) · **Final user-recorded demonstration video: pending upload** (`docs/Prewise-demo.mp4`) · [API guide](docs/API.md) · [Security](docs/security.md) · [Compliance matrix](docs/COMPLIANCE_MATRIX.md) · [Final report](docs/FINAL_COMPLETION_REPORT.md)
+[Mini PRD](docs/mini_prd.md) · [Architecture images](docs/architecture/) · [Prompt pack and schemas](docs/prompt_pack/README.md) · [Scoring rubric](docs/scoring_rubric.md) · [Evaluation](docs/evaluation_report.md) · [Reflection](docs/reflection.md) · **Final user-recorded demonstration video: pending upload** (`docs/Prewise-demo.mp4`) · [API guide](docs/API.md) · [Security](docs/security.md) · [Compliance matrix](docs/COMPLIANCE_MATRIX.md) · [Final report](docs/FINAL_COMPLETION_REPORT.md)
 
 
 [AI assistance and review](docs/reflection.md#ai-assistance)

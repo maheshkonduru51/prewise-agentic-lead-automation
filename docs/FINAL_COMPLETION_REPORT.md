@@ -48,7 +48,7 @@ The existing preview video has been preserved at [archive/Prewise-demo-previous-
 - Application: [http://127.0.0.1:8011/](http://127.0.0.1:8011/)
 - Health: [http://127.0.0.1:8011/health](http://127.0.0.1:8011/health)
 - README: [../README.md](../README.md)
-- Architecture: [Interactive Archify diagram](architecture/prewise-agentic-lead-operations.html) · [PNG](architecture/prewise-agentic-lead-operations.png) · [SVG](architecture/prewise-agentic-lead-operations.svg) · [editable source](architecture/prewise-agentic-lead-operations.archify.json)
+- Architecture: [PNG](architecture/images/prewise-digital-lead-operations-architecture.png)
 - Git branch: `main`
 - GitHub publication: final reviewed changes are being pushed to the existing `main` branch; the published SHA will be included in the completion message.
 - Post-restart health: `ok`; Supabase PostgreSQL connected; application mode `live`; four recording cases available; no test run was initiated.
@@ -61,4 +61,4 @@ The new queue contains 33 synthetic cases with 6 Hot, 6 Warm, 6 Cold, 5 ambiguou
 
 A verified private backup outside Git preceded the transactional reset of 7 synthetic leads, 10 events, 37 activities, 2 reviews, 10 audit records, 10 qualifications, 5 follow-ups, 5 outbox rows, 3 integration references and 1 evaluation. No schema or benchmark definitions were removed.
 
-The final [Archify source](architecture/prewise-agentic-lead-operations.archify.json), [PNG](architecture/prewise-agentic-lead-operations.png) and [SVG](architecture/prewise-agentic-lead-operations.svg) show the live provider order and Supabase. The supplied PNG informed the styling. The requested reference WebP was absent.
+The final [PNG](architecture/images/prewise-digital-lead-operations-architecture.png) show the live provider order and Supabase. The supplied PNG informed the styling. The requested reference WebP was absent.
