@@ -2,7 +2,7 @@
 
 Prewise helps sales operators decide which enquiries need a conversation, which need more information and which should receive no reply. Each decision links back to the original message, the evidence used to score it and any intervention by a reviewer.
 
-**Final user-recorded demonstration video: pending upload.** The expected path is `docs/Prewise-demo.mp4`. · [Run locally](#run-locally) · [Review the evidence](#evaluation-results) · [Submission checklist](docs/FINAL_COMPLETION_REPORT.md)
+**Demo video** · [Watch on Google Drive](https://drive.google.com/file/d/1Yvs0tM0kvs7XjGXFu9Ewy2rIsvdUgbCM/view?usp=sharing) · [Download demo MP4](https://github.com/maheshkonduru51/prewise-agentic-lead-automation/raw/refs/heads/main/docs/Prewise-demo.mp4) · [Run locally](#run-locally) · [Review the evidence](#evaluation-results) · [Submission checklist](docs/FINAL_COMPLETION_REPORT.md)
 
 > **Local demonstration** · Synthetic data only. Mock qualification needs no API key. The outbox simulates messages and consultation requests. No customer receives a message or calendar invitation.
 
