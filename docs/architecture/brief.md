@@ -1,10 +1,13 @@
-# Archify authoring brief
-Deliver five independent landscape views. Use teal for the trusted Python process, blue for persisted state, amber for human decisions, dotted lines for planned adapters. Label simulated boundaries explicitly. Use the adjacent Mermaid sources as the topology. No secrets or example personal data.
-1. System. Sources left, FastAPI centre, SQL store below and operator UI above. Group optional verified Meta, Forms, Telegram and CRM adapters outside the working path.
-2. Workflow. Lay out eight stages left to right. Show receipt persistence before slow extraction and fan out score decisions vertically.
-3. Providers. Separate mock from the approved live path. Draw a single selected Gemini profile, never a key carousel. Label validation and bounded retries.
-4. ER. Place leads and events centrally. Show unique identity and event keys and dependent history. Qualifications live in event results and latest profile. Follow-ups live in outbox.
-5. Recovery. Separate transport failures, validation failures, manual decisions and opt-out. Show pending event recovery after transaction rollback.
-Export SVGs to docs/architecture/{system,workflow,providers,entities,recovery}.svg and reference the relative SVG path using Markdown image syntax in README.md after checking each export. The standalone HTML diagrams are already linked.
+# Architecture guide
 
-The original entities export documents the earlier schema. Use schema.html for the current eleven-table design. The generic CRM receiver now accepts mapped inbound payloads. Vendor-specific adapters remain optional.
+The [README](../../README.md) embeds five PNG diagrams. Open the standalone HTML files locally for a closer look. Each has a Mermaid source and JSON diagram definition in this directory.
+
+| View | What to trace |
+| --- | --- |
+| [System](system.html) | The console calls FastAPI. Simulators and token-protected CRM intake share the same processing path. Vendor adapters remain future work. |
+| [Workflow](workflow.html) | The receipt survives a later processing rollback. A repeated event key can return its original result. |
+| [Qualification](providers.html) | Mock rules run by default. Explicitly enabled providers return structured fields for validation. The backend controls routing. |
+| [Data model](schema.html) | The current eleven tables include qualification snapshots, follow-up history and integration state. The [earlier diagram](entities.html) shows the original subset. |
+| [Recovery](recovery.html) | A pending receipt, a failed qualification and a suppressed delivery require different operator actions. |
+
+See [workflow code](../../backend/workflow.py) for decision precedence and the [model definitions](../../backend/db.py) for current constraints.

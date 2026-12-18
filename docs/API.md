@@ -17,7 +17,7 @@ Use the loopback API explorer at /docs. The inspection build has no multi-user a
 |POST /api/v1/profile/{profile}|Select a configured Gemini profile 1–3 in this server session|
 |POST /api/v1/retry/{id}|Retry an open processing error after suppression checks|
 |POST /api/v1/recover/{id}|Recover an incomplete event receipt|
-|POST /api/v1/evaluate|Run the 36-case local mock comparison with two passes|
+|POST /api/v1/evaluate|Run the 36-case local mock comparison across V1, V2 and V3 (108 events in total)|
 
 CRM_FIELD_MAP accepts a flat JSON object mapping canonical names to external keys. For example use
 ```

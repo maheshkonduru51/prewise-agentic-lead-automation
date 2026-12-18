@@ -3,7 +3,7 @@
 V3.1 is an offline candidate. V3 remains the application default. No provider inference was performed during optimization.
 
 ## Historical live C01
-[Historical responses and measurements](historical_c01.json) preserve the two observed Groq responses. On openai/gpt-oss-20b, V2 used 821 input and 142 output tokens in 0.841 seconds. It merged the service with timing and missed authority. V3 used 1,540 input and 252 output tokens (1,792 total) in 0.698 seconds. It independently extracted SEO, next week, USD 2500, USD, founder, true and all four exact quotes. The backend normalized the amount to 2500 and adjusted 1.00 raw confidence to 0.95. The deterministic result was 90 HOT. No V3.1 live output exists.
+[Historical responses and measurements](historical_c01.json) preserve the two observed Groq responses. On openai/gpt-oss-20b, V2 used 821 input and 142 output tokens in 0.841 seconds. It merged the service with timing and missed authority. V3 used 1,540 input and 252 output tokens (1,792 total) in 0.698 seconds. It independently extracted SEO, next week, USD 2500, USD, founder, true and all four exact quotes. The backend normalized the amount to 2500 and adjusted 1.00 raw confidence to 0.95. The deterministic result was 90 HOT. This comparison predates the [V3.1 observations](../live/c07_groq_v3_1.md).
 
 ## Size estimates
 |Measure|V3|V3.1|
@@ -34,5 +34,6 @@ All 18 V3.1 tests and all 85 suite tests passed. Browser smoke passed six views 
 
 See [metrics](comparison.json), [sizes](sizes.json), [V3 rerun](v3.json) and [V3.1 rerun](v3_1.json). Run python -m pytest -q and python -m scripts.compare_v3_1 with LLM_MODE=mock and DATABASE_URL=sqlite:// in the test process. The comparison blocks network connections and uses fresh in-memory databases.
 
-## Proposed approval gate
-Verify the actual free plan and remaining quota for Gemini profile 1 and gemini-3.6-flash before sending C01. Use one direct request with V3.1 and the shared schema, no retries or fallback, no writes or communication. Keep the application in mock mode. Compare raw facts, evidence, adjusted confidence, score, latency and usage separately. This cross-provider check cannot isolate prompt effects. C01 also appears in the prompt example, so success cannot establish generalization.
+## Interpretation
+
+C01 also appears in the prompt example. Success on this fixture cannot establish generalization. Cross-provider comparisons cannot isolate prompt effects.

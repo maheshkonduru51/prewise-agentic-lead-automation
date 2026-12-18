@@ -1,6 +1,6 @@
 # Prewise requirement and evidence matrix
 
-Local means exercised in the synthetic environment. Stub means the external boundary was replaced in a test. Manual means source or checklist evidence only. Pending requires authorization or external verification. Automated test names refer to test_platform.py unless otherwise stated.
+Local means exercised in the synthetic environment. Stub means the external boundary was replaced in a test. Manual means source or checklist evidence only. Pending requires authorization or external verification. Automated test names refer to [test_platform.py](../tests/backend/test_platform.py) unless otherwise stated.
 
 |Requirement|Implementation|Automated evidence|Walkthrough|Status|
 |---|---|---|---|---|
@@ -24,47 +24,24 @@ Local means exercised in the synthetic environment. Stub means the external boun
 |Audit input, output, decision, action, prompt and model|Receipt, Activity, Audit and Outbox|test_identity, test_progress|System and lead history|Local|
 |Input limits and rate limiting|api.guard|test_limits|413, 422, 429 tests|Local single process|
 |Masking and secret isolation|api.state, workflow logging, .gitignore|git check-ignore, manual review|Masked list vs authorized local detail|Local only, no production access control|
-|Groq, one active Gemini of three, optional Ollama, explicit free gate|providers.py, check_provider.py|test_sdk_contracts, test_multiple_profiles|Show disabled settings and no-call preview|Stub, accounts pending|
+|Groq, one active Gemini of three, optional Ollama, explicit free gate|providers.py, check_provider.py|test_sdk_contracts, test_multiple_profiles|Show disabled settings and no-call preview|SDK stubs and selected historical provider checks|
 |Modular optional Meta, Forms, Telegram, website and CRM|domain protocols, api.state, docs/configuration.md|browser_test.py page check only|Integrations setup rows|Interfaces only|
 |Overview metrics, charts and empty state|Home, GET /api/v1/state|browser_test.py|Compare before and after ingestion|Local|
 |Leads search, sorting, filters, masked contacts and paging|Leads|browser_test.py page check|Filter and open lead|Manual controls|
 |Playground, custom messages, progress and JSON|PlayPage, progress.py|test_progress, browser_test.py|Four-case demo|Local, polling can miss fast stages|
 |Lead details, history, review and status changes|Detail, api.detail|test_actions, browser_test.py|Close review|Local|
 |Evaluation UI, workload confirmation, matrix and failures|Evaluation, api.evaluate_mock|test_eval_isolation, browser_test.py page check|Inspect saved summary|Local CLI, UI rerun manual|
-|System health, queue, audit, integration settings|System, providers.health|test_failure, test_delivery, browser_test.py|Show last observed provider state|Local, remote health pending|
+|System health, queue, audit, integration settings|System, providers.health|test_failure, test_delivery, browser_test.py|Show last observed provider state|Local UI and read-only PostgreSQL health|
 |Shared responsive UI|frontend/src, React Router, Vite|build and browser_test.py|1440, 820, 390 px|Local smoke|
 |36 multilingual and adversarial labelled JSON cases|cases.json|test_replay and approved evaluation|Inspect labels and source payloads|Local|
 |Accuracy, matrix, precision, recall, extraction, routing, duplicates, latency, failure analysis|evaluate.py and docs/testing/mock|test_eval_isolation and approved evaluation|Open reports|Local, model cost unavailable|
-|Two prompts, same provider, sequential explicit evaluation|docs/prompt_pack, evaluate.py|approved simulated comparison|Show workload estimate and raw reports|Live comparison pending|
-|Free deployment, CORS, health, no public push|api.py, docs/configuration.md|Local health request, deployment manual|Explain cold start and URL settings|Deployment blocked pending approval and hardening|
-|AI assistance disclosure and owner review|README, docs/demo.md|Manual|Discuss design choices and limitations|Disclosure written, owner review pending|
+|V1–V3 mock passes and V1/V2 single-provider comparison|docs/prompt_pack, evaluate.py|approved simulated comparison|Show workload estimate and raw reports|Live comparison pending|
+|Deployment prerequisites, CORS and health|api.py, docs/configuration.md|Local health request, deployment manual|Explain cold start and URL settings|Deployment blocked pending approval and hardening|
+|AI assistance disclosure and owner review|docs/reflection.md|Manual|Discuss design choices and limitations|Manual acceptance and automated checks documented|
 
-## Delivery package
+## Deliverables
 
-|Deliverable|Location|Verification|Status|
-|---|---|---|---|
-|1 Runnable app and source|README.md, frontend, backend|Build, pytest and browser suite|Local mock|
-|2 Product scope|docs/mini_prd.md|Review boundaries and metrics|Written|
-|3 Architecture and workflow|docs/architecture/brief.md and five HTML, JSON and Mermaid sets|Archify automated finalize checks|Generated|
-|4 Score policy|docs/scoring_rubric.md, rubric.json|test_routes|Local|
-|5 Prompts and schema|docs/prompt_pack|test_model, test_sdk_contracts|Live comparison pending|
-|6 Evaluation dataset, harness and report|cases.json, evaluate.py, docs/evaluation_report.md|36 events per pass|Offline measured|
-|7 Reliability, testing and reflection|docs/testing/README.md, docs/reflection.md|160 tests and Chrome smoke|Manual acceptance pending|
-|8 Demo, walkthrough and disclosure|docs/demo.md, README.md|Timed script and four browser examples|Presentation and owner sign-off pending|
-
-[Four-minute silent, captioned video](Prewise-demo.mp4) verified at 240 seconds. The video uses local simulation only.
-
-## Current submission checklist
-|Required artifact|Location and evidence|Status|
-|---|---|---|
-|Public GitHub repository|Local commit history preserved|Publication approved for the specified public repository|
-|Workflow diagram|architecture/workflow.html and architecture/schema.html, verified Archify outputs|Implemented and tested|
-|Prompt pack|prompt_pack/v1.txt, v2.txt and schema.json|Versioned contracts and selected Groq observations|
-|Scoring rubric|scoring_rubric.md and rubric.json|Implemented and tested|
-|Evaluation report|testing/verified/report.md, v1.json, v2.json|Implemented and tested offline|
-|Mini PRD|mini_prd.md|Written|
-|3–5 minute demo|Prewise-demo.mp4, 2400 frames at 10 fps|Implemented and tested|
-|Reflection|reflection.md|Written|
+See the [submission checklist](FINAL_COMPLETION_REPORT.md) and [captioned walkthrough](demo.md) for the current documents, video chapters and verification scope.
 
 CRM field translation and isolation are covered by test_crm_mapping and test_simulator_isolation. Profile selection and safety checks use test_profile_guard and test_error_class. test_history_and_attack verifies C24. Backend health and schema verified on PostgreSQL. Committed writes remain untested. See [handover](FINAL_COMPLETION_REPORT.md).
 
@@ -90,4 +67,4 @@ Verified offline by [test_c29.py](../tests/backend/test_c29.py). Silent review, 
 
 ## Submission verification
 
-[Final checks](FINAL_COMPLETION_REPORT.md) cover 160 passing tests, six Chrome pages at three widths, the five source PNGs, 11 PostgreSQL tables and backend health. [Three offline passes](testing/submission/report.md) used mock rules only. Source publication was approved. Deployment still requires separate authorization.
+[Final checks](FINAL_COMPLETION_REPORT.md) cover 160 passing tests, six Chrome pages at three widths, the five source PNGs, 11 PostgreSQL tables and backend health. [Three offline passes](testing/submission/report.md) used mock rules only. The public repository includes the walkthrough. The service is not deployed.

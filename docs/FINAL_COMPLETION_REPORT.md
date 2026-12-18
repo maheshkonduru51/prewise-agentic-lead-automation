@@ -1,8 +1,8 @@
 # Prewise Digital | Submission readiness
 
-**Local verification passed.** The owner approved source publication to [maheshkonduru51/prewise-agentic-lead-automation](https://github.com/maheshkonduru51/prewise-agentic-lead-automation) on main. The final pre-publication run passed 160 tests in 31.73 seconds, the TypeScript and Vite build and six-page browser acceptance. No deployment, AI inference, customer communication or production writes were part of the publication checks.
+[Public source repository](https://github.com/maheshkonduru51/prewise-agentic-lead-automation) · Branch `main` · Local demonstration only
 
-[Installation and tour](../README.md) · [Compliance matrix](COMPLIANCE_MATRIX.md) · [Earlier handover preserved for historical context](HISTORICAL_HANDOVER.md)
+[Installation and tour](../README.md) · [Compliance matrix](COMPLIANCE_MATRIX.md)
 
 ## What changed
 
@@ -15,7 +15,7 @@
 | [scripts](../scripts/) | Preview, evaluation, comparison, demo and verification entry points |
 | [docs](./) and [prompts](../prompts/) | Guides, evidence, diagrams and versioned qualification prompts |
 
-The shared dataset, scoring policy, Alembic configuration and environment template stay at the root. Existing ignored dependencies, caches, databases and old build output stayed in place. Reinstall frontend dependencies from the lockfile. No CI workflow, Dockerfile or deployment manifest required migration.
+The shared dataset, scoring policy, Alembic configuration and environment template stay at the root. Existing ignored dependencies, caches, databases and old build output stayed in place. Reinstall frontend dependencies from the lockfile. The application has no deployment manifest.
 
 ## Verification after relocation
 
@@ -32,43 +32,35 @@ The shared dataset, scoring policy, Alembic configuration and environment templa
 
 ## Database and provider evidence
 
-The default without configuration is SQLite. The ordinary backend using the user's private Windows settings selected PostgreSQL. The configured project URL matched the Supabase pooler identity. The application health handler returned OK via SQLAlchemy and psycopg. Read-only inspection found database `postgres`, schema `public`, the expected Alembic head `9a21bc913a71`, all 11 application tables, matching column names and RLS enabled on all 11. This check did not test role permissions or every constraint.
+The default without configuration is SQLite. The backend selected PostgreSQL when supplied with the private database configuration. The configured project URL matched the Supabase pooler identity. The application health handler returned OK via SQLAlchemy and psycopg. Read-only inspection found database `postgres`, schema `public`, the expected Alembic head `9a21bc913a71`, all 11 application tables, matching column names and RLS enabled on all 11. This check did not test role permissions or every constraint.
 
 **Persistence scope.** Local writes and retrieval passed. A [prior report](PROVIDER_AND_DATABASE_READINESS.md) records a rolled-back remote test. This pass made no remote writes and did not verify committed lead persistence. Any new remote write test requires explicit approval.
 
-The private settings selected mock, free-only and paid usage disabled. Credentials were present for Groq and three Gemini profiles. [Groq C07](testing/live/c07_groq_v3_1.md) confirmed a Warm example. [C13](testing/live/c13_groq_v3_1.md) exposed a routing issue later corrected in offline replay. [C24](testing/live/c24_groq_v3_1.md) never reached a provider. The earlier readiness report documents Ollama C01. The owner reports Gemini C01, but no standalone result was located. Account eligibility and quotas were not refreshed.
+The private settings selected mock, free-only and paid usage disabled. Credentials were present for Groq and three Gemini profiles. [Groq C07](testing/live/c07_groq_v3_1.md) confirmed a Warm example. [C13](testing/live/c13_groq_v3_1.md) exposed a routing issue later corrected in offline replay. [C24](testing/live/c24_groq_v3_1.md) never reached a provider. The earlier readiness report documents Ollama C01. A Gemini C01 run was reported separately. The repository has no standalone result to verify it. Account eligibility and quotas were not refreshed.
 
 ## Deliverable audit
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Public GitHub repository | Approved | Public destination verified. Confirm the published commit against main after push. |
+| Public GitHub repository | Published | The main branch includes the source, evidence and demo. |
 | Workflow diagram | Present and complete | Five original PNGs embedded below and in the README |
 | Versioned prompts and schemas | Present and complete | [V1–V3.1 contracts](prompt_pack/README.md) |
 | One-page qualification rubric | Present and complete | [Scoring policy](scoring_rubric.md) and [weights](../rubric.json) |
 | Evaluation report | Present and complete | [Offline results and historical observations](evaluation_report.md) |
 | Mini PRD | Present and complete | [Scope, operator goals, acceptance indicators and risks](mini_prd.md) |
-| Three-to-five-minute demo | Present and complete | [Captioned video](Prewise-demo.mp4) decoded to 2,400 frames over 240 seconds. Sampled all 24 scenes. C01 Hot at 0:10, C07 Warm at 0:50, C13 Cold at 1:30 and C24 injection at 2:10. |
+| Three-to-five-minute demo | Present and complete | [4:04 walkthrough](Prewise-demo.mp4) with captions, four cases and the three-pass evaluation. See [chapters](demo.md). |
 | Half-page reflection | Present and complete | [Engineering trade-offs](reflection.md) |
 | README and installation | Present and complete | [Root guide](../README.md) |
 | Compliance matrix | Present and complete | [Evidence and constraints](COMPLIANCE_MATRIX.md) |
 
-The short written deliverables use Markdown. Pagination depends on the viewer. The video shows the earlier two-pass evaluation screen. The current mock CLI runs three passes.
+The short written deliverables use Markdown. Pagination depends on the viewer.
 
 ## Publication checks and limits
 
-The scan covered current tracked and non-ignored candidate files and reachable Git blobs. It checked common credential and connection patterns and exact private credential values without printing them. No matches surfaced. The environment template has blank secret fields. The dataset uses synthetic examples. No dependency tree, database, build output or cache was selected for submission. The largest source asset is the 1.32 MB captioned demo. Pattern checks cannot guarantee absence of every secret. Replace any credential previously disclosed in chat before live use.
+The scan covered current tracked and non-ignored candidate files and reachable Git blobs. It checked common credential and connection patterns and exact private credential values without printing them. No matches surfaced. The environment template has blank secret fields. The dataset uses synthetic examples. No dependency tree, database, build output or cache was selected for submission. Pattern checks cannot guarantee absence of every secret.
 
-After publishing, verify the public README and demo, then submit the repository URL. Deployment needs separate authorization. Keep this unauthenticated single-process demonstration on loopback. Real delivery, calendar integration, distributed coordination and production access controls remain outside the validated scope.
+Keep this unauthenticated single-process demonstration on loopback. Real delivery, calendar integration, distributed coordination and production access controls remain outside the validated scope.
 
-## Architecture gallery
+## Architecture
 
-![System architecture from input simulators to operator console and storage](architecture/images/prewise-lead-operations.png)
-
-![Identity matching and qualification through the routing decision](architecture/images/enquiry-to-decision.png)
-
-![Provider selection and validated qualification](architecture/images/qualification-policy.png)
-
-![Error recovery, suppression and review paths](architecture/images/error-recovery-and-human-control.png)
-
-![Core lead operations tables and their relationships](architecture/images/lead-operations-data-model.png)
+The [README](../README.md#system-architecture) embeds the five original images. The [architecture guide](architecture/brief.md) links to the underlying diagrams.

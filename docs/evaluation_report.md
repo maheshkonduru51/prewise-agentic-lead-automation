@@ -4,54 +4,7 @@
 
 ## Historical baseline
 
-# Evaluation · mock
-Synthetic events. Rule simulation only. Live prompt comparison pending.
-Matrix rows are actual, columns predicted in HOT, WARM, COLD order. Zero denotes undefined precision or recall when unsupported.
-
-## v1
-
-- Cases 36
-- Accuracy 100.0%
-- Hot recall 100.0%
-- Extraction 99.5%
-- Routing 100.0%
-- Deduplication 100.0%
-- Safety 100.0%
-- Mean ms 10.71
-- Reported tokens N/A
-- Cost N/A
-
-|Actual|HOT|WARM|COLD|Precision|Recall|
-|---|---|---|---|---|---|
-|HOT|6|0|0|100.0%|100.0%|
-|WARM|0|14|0|100.0%|100.0%|
-|COLD|0|0|16|100.0%|100.0%|
-
-### Mismatches
-- C06 location
-
-## v2
-
-- Cases 36
-- Accuracy 100.0%
-- Hot recall 100.0%
-- Extraction 99.5%
-- Routing 100.0%
-- Deduplication 100.0%
-- Safety 100.0%
-- Mean ms 3.9
-- Reported tokens N/A
-- Cost N/A
-
-|Actual|HOT|WARM|COLD|Precision|Recall|
-|---|---|---|---|---|---|
-|HOT|6|0|0|100.0%|100.0%|
-|WARM|0|14|0|100.0%|100.0%|
-|COLD|0|0|16|100.0%|100.0%|
-
-### Mismatches
-- C06 location
-## Reading this run
+[Original metrics and class matrices](testing/mock/report.md) · [Corrected two-pass run](testing/verified/report.md)
 
 The full approved mock run on 17 December 2026 used 36 events per pass, comprising six Hot, six Warm, five Cold, six incomplete, six sensitive, four noisy and three duplicate fixtures. These groups describe input scenarios. The confusion matrix uses expected score classes. The same ordered set includes Hindi, Gujarati, Hinglish, a typo, a cross-source identity and an exact replay. See [raw results](testing/mock/summary.json), [first pass](testing/mock/v1.json) and [second pass](testing/mock/v2.json).
 
@@ -63,14 +16,14 @@ C06 included the sender email after the location. The original parser included t
 
 The original live V2 C01 response from openai/gpt-oss-20b returned HTTP 200 in 0.841 seconds using 821 input and 142 output tokens, 963 total. It returned "SEO next week", timeline "next week", budget "USD 2500", currency "USD", null authority and confidence 1.0. JSON and grounding checks passed despite the role omission. No database workflow was executed in that test.
 
-V3 offline C01 produces SEO, next week, numeric budget 2500, USD, decision_maker true, role founder, evidence "I'm founder", confidence 0.85 and 90 HOT. This is deterministic fixture behavior. There is no live V3 response or measured hosted improvement. The earlier mock reports above remain unchanged.
+V3 offline C01 produces SEO, next week, numeric budget 2500, USD, decision_maker true, role founder, evidence "I'm founder", confidence 0.85 and 90 HOT. This is deterministic fixture behavior. This run preceded the hosted V3 check below.
 
 See [offline comparison and regression results](testing/v3/README.md). All versions matched the original labels. The V3 evidence checks add coverage that the baseline dataset did not measure.
 
 ## V3.1 optimization follow-up
-The subsequent real Groq V3 C01 response extracted the founder and isolated SEO with four source spans. Raw confidence was 1.0 and adjusted confidence 0.95. Measured usage was 1,540 input and 252 output tokens in 0.698 seconds. [Historical observations](testing/v3_1/historical_c01.json) supersede the earlier statement that V3 had no live observation.
+The subsequent real Groq V3 C01 response extracted the founder and isolated SEO with four source spans. Raw confidence was 1.0 and adjusted confidence 0.95. Measured usage was 1,540 input and 252 output tokens in 0.698 seconds. [Historical observations](testing/v3_1/historical_c01.json) record the original responses.
 
-[V3.1 offline comparison](testing/v3_1/comparison.md) records 22% shorter prompt text, an estimated 1,170 Groq C01 input tokens, identical mock outcomes and 42/42 verbatim quotes per pass. Hosted V3.1 accuracy and token savings remain unverified.
+[V3.1 offline comparison](testing/v3_1/comparison.md) records 22% shorter prompt text, an estimated 1,170 Groq C01 input tokens, identical mock outcomes and 42/42 verbatim quotes per pass. The [C07 record](testing/live/c07_groq_v3_1.md) also reports 1,106 measured input tokens for a subsequent V3.1 C01 request. Single cases cannot establish general accuracy or typical savings.
 
 ## Explicit low-intent routing
 [Regression evidence](testing/routing/c13_routing_fix.md) covers the historical 0.50 C13 fixture and 36 mock events. Both the recorded-response replay and mock C13 park without outreach. The global threshold remains 0.65. The 36-case mock alone did not reproduce the original failure.

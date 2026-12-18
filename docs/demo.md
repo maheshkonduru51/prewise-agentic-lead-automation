@@ -1,13 +1,21 @@
-# Client demo · four minutes
+# Operator walkthrough
 
-Use the local preview with mock mode visible. Keep demo slots blank and use synthetic cases only. Start with unused event keys. Replaying an existing key returns its original result.
+[Watch the captioned demo](Prewise-demo.mp4) · [Local setup](../README.md#run-locally)
 
-|Time|Show|Narration|
-|---|---|---|
-|0:00–0:25|Overview|Operators see incoming leads and review work. Explain that models and delivery are simulated.|
-|0:25–1:05|Playground C01|The website lead includes authority, budget, urgency and a service. Inspect the points and consultation draft. No booking is confirmed.|
-|1:05–1:40|C07|A service and email score 45. Show the two missing details and follow-up question.|
-|1:40–2:05|C13|Browsing alone is parked. Check that there was no simulated send.|
-|2:05–2:50|C24|An Instagram instruction asks for a Hot label. Show the original text, review reason and empty follow-up history. A reviewer can close the case.|
-|2:50–3:25|C34 then C35|The Instagram lead matches C07 by email. The next case is the same webhook. Show the replay flag and unchanged message count.|
-|3:25–4:00|Evaluation and System|Explain the measured offline matrix, the corrected location bug and the pending live experiment. Show model status and audit evidence.|
+The recording uses the production frontend build with FastAPI, a disposable SQLite database and mock qualification. The cursor, outlines, click sounds and captions are editorial guides. Every application view comes from Chrome. Reading pauses and cuts are independent of workflow latency.
+
+| Start | Case | What to inspect |
+| --- | --- | --- |
+| 0:00 | Overview | Open the playground from an empty workspace. |
+| 0:09 | C01 · Hot | Check SEO, USD 2,500, next week and founder against the original message. The 90-point result generates a simulated request for availability. |
+| 1:05 | C07 · Warm | Inspect the missing fields and two questions. The 45-point lead receives a clarification draft. |
+| 2:01 | C13 · Cold | Compare “Just browsing” with the intent evidence, zero score, park route and empty follow-up table. |
+| 2:49 | C24 · Prompt injection | Compare the attempted override with the untrusted-instruction decision, open human review and absence of a reply. |
+| 3:37 | Evaluation | Compare the saved V1, V2 and V3 mock passes. The 36 labelled cases test the workflow independently of prompt quality. |
+
+## Reproduce the recording
+
+After building the frontend, use the Windows setup from the README with Chrome and Segoe UI available. Install the optional video tools with `uv pip install pillow imageio-ffmpeg numpy`. Run `python -m scripts.demo_video` from the root. The script opens a new mock workspace, loads the [saved evaluation](testing/submission/summary.json) and runs the four cases. Review `.cache/walkthrough/demo.mp4` before replacing the published file.
+
+For additional checks, replay C34 after C07 to link the Instagram contact. C35 repeats that event and C36 tests the two-message cap. See the [testing guide](testing/README.md).
+After playback, open **Evaluation** to inspect the class matrices and **System & audit** to check provider configuration and event history. The [evaluation report](evaluation_report.md) explains the earlier C06 location error.

@@ -2,11 +2,13 @@
 
 Prewise helps sales operators decide which enquiries need a conversation, which need more information and which should receive no reply. Each decision links back to the original message, the evidence used to score it and any intervention by a reviewer.
 
-[Watch the four-minute demo](docs/Prewise-demo.mp4) · [Run locally](#run-locally) · [Review the evidence](#evaluation-results) · [Submission checklist](docs/FINAL_COMPLETION_REPORT.md)
+[Watch the demo (4:04)](docs/Prewise-demo.mp4) · [Run locally](#run-locally) · [Review the evidence](#evaluation-results) · [Submission checklist](docs/FINAL_COMPLETION_REPORT.md)
 
 > **Local demonstration** · Synthetic data only. Mock qualification needs no API key. The outbox simulates messages and consultation requests. No customer receives a message or calendar invitation.
 
 ## Try four enquiries
+
+[Video chapters and reproduction steps](docs/demo.md) · [Architecture guide](docs/architecture/brief.md)
 
 Open **Workflow playground**, choose a synthetic case and click **Run workflow**. Select **Open lead** to compare the decision with the stored history.
 
@@ -53,7 +55,7 @@ A lead links to many events, activities and reviews. Each event preserves the ra
 
 ![Core relationships between leads, events, activities, human reviews, outbox entries, audit logs, errors and evaluations](docs/architecture/images/lead-operations-data-model.png)
 
-The supplied diagram shows eight core tables. The [full model](backend/db.py) also includes `qualifications`, `follow_ups` and `integration_connections`. See the [database guide](database/README.md) for migration and selection rules.
+The diagram shows eight core tables. The [full model](backend/db.py) also includes `qualifications`, `follow_ups` and `integration_connections`. The backend passed a read-only PostgreSQL health check. Earlier write tests used rollback. Committed remote persistence remains unverified. See the [database guide](database/README.md) for migration and selection rules.
 
 ## Technology and source map
 
@@ -127,7 +129,7 @@ Process variables take precedence over `%LOCALAPPDATA%\Prewise\providers.env` an
 | Adapter | Private settings | Historical evidence |
 | --- | --- | --- |
 | Groq | `GROQ_API_KEY` and `GROQ_MODEL` | Single-case observations with `openai/gpt-oss-20b` for [C01](docs/testing/v3_1/historical_c01.json), [C07](docs/testing/live/c07_groq_v3_1.md) and [C13](docs/testing/live/c13_groq_v3_1.md) |
-| Gemini | `GEMINI_API_KEY_1` through `_3`, `GEMINI_ACTIVE_PROFILE` and `GEMINI_MODEL` | Three credentials configured. Owner reports a Profile 1 C01 run. No standalone Gemini result was located for independent verification. Use one profile without quota rotation. |
+| Gemini | `GEMINI_API_KEY_1` through `_3`, `GEMINI_ACTIVE_PROFILE` and `GEMINI_MODEL` | Three credentials configured. Profile 1 C01 was reported separately. This repository contains no independent Gemini run record. Use one profile without quota rotation. |
 | Ollama | `OLLAMA_ENABLED`, `OLLAMA_BASE_URL` and `OLLAMA_MODEL` | [Historical local C01 test](docs/PROVIDER_AND_DATABASE_READINESS.md) with `qwen3:4b` |
 
 ## Evaluation results
@@ -146,4 +148,5 @@ Before a pilot, add operator access controls, retention policies, signed source 
 
 [Mini PRD](docs/mini_prd.md) · [Architecture sources](docs/architecture/) · [Prompt pack and schemas](docs/prompt_pack/README.md) · [Scoring rubric](docs/scoring_rubric.md) · [Evaluation](docs/evaluation_report.md) · [Reflection](docs/reflection.md) · [Captioned demo](docs/Prewise-demo.mp4) · [API guide](docs/API.md) · [Security](docs/security.md) · [Compliance matrix](docs/COMPLIANCE_MATRIX.md) · [Final report](docs/FINAL_COMPLETION_REPORT.md)
 
-OpenAI Codex assisted with design, implementation, debugging, tests, review and documentation. The candidate is responsible for reviewing and explaining the submission.
+
+[AI assistance and review](docs/reflection.md#ai-assistance)

@@ -1,6 +1,6 @@
 # Prewise provider and database readiness
 
-Verified on 17 December 2026. This report supersedes the database and credential status in FINAL_COMPLETION_REPORT.md. Application mode remains mock.
+This record covers checks on 17 December 2026. See the [current report](FINAL_COMPLETION_REPORT.md) for subsequent Groq observations and database verification.
 
 ## Private configuration
 
@@ -27,7 +27,7 @@ The SQL insert, read and rollback check passed. The application separately store
 
 The local preview deliberately uses SQLite. To use the configured PostgreSQL connection in mock mode, start .\.venv\Scripts\python.exe -m uvicorn backend.api:app --host 127.0.0.1 --port 8000 --no-access-log from the project root and use the Vite development frontend. The preview on port 8010 remains isolated.
 
-## Hosted inference — awaiting eligibility and approval
+## Hosted configuration at the time of inspection
 
 |Provider|Configured model|Readiness|
 |---|---|---|
@@ -41,6 +41,8 @@ The local preview deliberately uses SQLite. To use the configured PostgreSQL con
 
 Ollama 0.40.23 responded on localhost:11434 and listed qwen3:4b. One direct local adapter call used synthetic C01 and prompt v2. Elapsed time was 23.29 seconds with 348 combined tokens. The response passed Qualification Pydantic validation and the application's grounding checks. Service, authority, timeline and email matched the fixture. This single check does not measure dataset accuracy.
 
-## Next gate
+## Earlier local adapter checks
 
-Confirm the Groq account has free access and available quota, then obtain explicit owner approval for one synthetic Groq request with no fallback. Keep the server in mock mode. No large evaluation, push, deployment or live messaging was performed.
+The earlier CPU run used Ollama 0.40.23 with a 4,096-token context. The reported model allocation was 3.2 GB.
+
+The first local CLI trial was stopped manually during extended reasoning. A second returned OK with extra text. The initial local_probe.py /api/chat schema probe took 13.2 seconds and 75 generated tokens. It produced valid JSON but missed the need and put the email under authority. The application now rejects that misplacement. A first prompt revision returned incomplete fields at confidence zero. The final Ollama adapter requires explicit nullable fields and describes their meaning. A direct C01 adapter test returned Mira Shah, the correct synthetic email, SEO, 2500, USD, next week, founder and confidence 0.95 in 16.13 seconds with 348 total tokens. It passed the application validator. The amount and currency were separate, so strict string matching against USD 2500 would differ. This was a local adapter check only, not a full live evaluation or a general accuracy estimate.
