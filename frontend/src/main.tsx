@@ -89,6 +89,7 @@ async function api(path: string, body?: unknown, trace?: string) {
     if (path === "state") return demoCall("state");
     if (path === "evaluation/benchmark") return demoCall("benchmark-metadata");
     if (/^leads\/\d+$/.test(path) && body === undefined) return demoCall(path);
+    if (/^leads\/\d+\/(CLOSED|HANDED_OVER|OPTED_OUT)$/.test(path) && body !== undefined) return demoCall(path, body);
     throw Error("Operator actions are unavailable in the public reviewer workspace");
   }
   const headers = {
@@ -916,16 +917,28 @@ function PlayPage({ s, refresh }: Row) {
 }
 
 function ReviewerPlay({ s, refresh }: Row) {
+  const [connections, setConnections] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(sessionStorage.getItem("prewise-sim-sources") || "null") || {website:true, instagram:true, crm:true}; }
+    catch { return {website:true, instagram:true, crm:true}; }
+  });
+  const [connectSource, setConnectSource] = useState("website");
+  const [showConnect, setShowConnect] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("All statuses");
   const [source, setSource] = useState("all");
   const [selected, select] = useState("hot");
   const [result, setResult] = useState<Row>();
   const [busy, wait] = useState(false);
   const [stage, setStage] = useState("");
   const [err, error] = useState("");
-  const queue: Row[] = s.incoming_queue.filter((a: Row) => source === "all" || a.source === source);
+  const queue: Row[] = s.incoming_queue.filter((a: Row) => (source === "all" || a.source === source) && (statusFilter === "All statuses" || a.status === statusFilter));
   const current = queue.find(a => a.id === selected) || queue[0];
+  function toggleConnection() {
+    const next = {...connections, [connectSource]: !connections[connectSource]};
+    setConnections(next);
+    sessionStorage.setItem("prewise-sim-sources", JSON.stringify(next));
+  }
   async function run() {
-    if (!current) return;
+    if (!current || !connections[current.source]) return;
     wait(true); error(""); setResult(undefined); setStage("Capture");
     let timer: ReturnType<typeof setInterval> | undefined;
     try {
@@ -946,9 +959,24 @@ function ReviewerPlay({ s, refresh }: Row) {
     </div>
     <div className="pair"><Panel title="Incoming enquiry">
       <div className="toolbar sourceTabs">{["all","website","instagram","crm"].map(v => <button key={v} disabled={busy} className={source===v ? "active":""} onClick={() => {setSource(v); select(s.incoming_queue.find((a: Row) => v==="all" || a.source===v)?.id); setResult(undefined);}}>{v==="all" ? "All Sources" : v==="crm" ? "CRM" : v[0].toUpperCase()+v.slice(1)}</button>)}</div>
+      <button disabled={busy} onClick={() => setShowConnect(!showConnect)}>Connect Source</button>
+      {showConnect && <Panel title="Connect Source">
+        <p>Manage synthetic source simulators for this browser session. Real integrations require server configuration and verified inbound events.</p>
+        <label>Source<select value={connectSource} onChange={e => setConnectSource(e.target.value)}>
+          <option value="website">Website</option><option value="instagram">Instagram</option><option value="crm">CRM</option>
+        </select></label>
+        <p role="status">{connectSource === "instagram" ? "Instagram" : connectSource.toUpperCase()} · {connections[connectSource] ? "Simulator connected" : "Simulator disconnected"}</p>
+        <button className="primary" disabled={busy} onClick={toggleConnection}>{connections[connectSource] ? "Disconnect" : "Connect"} {connectSource === "instagram" ? "Instagram" : connectSource.toUpperCase()} simulator</button>
+        <p>For live Instagram intake, an authorized operator must configure Meta webhook credentials on the server.</p>
+        <button onClick={() => setShowConnect(false)}>Close</button>
+      </Panel>}
+      <label>Status<select value={statusFilter} onChange={e => {setStatusFilter(e.target.value); setResult(undefined);}}>
+        {["All statuses","Pending","Processed","In Review","Failed"].map(v => <option key={v}>{v}</option>)}
+      </select></label>
       <Table heads={["Ticket number","Source","Status",""]} rows={queue.map(a => [a.title,a.source,<Badge v={a.status}/>,<button disabled={busy} onClick={() => {select(a.id);setResult(undefined);error("");}}>Select {a.title}</button>])}/>
       {current && <><p>Selected ticket · {current.title} · {current.source}</p><label>Message<textarea readOnly value={current.text}/></label>
-      <button className="primary" disabled={busy} onClick={run}><Play/> {busy ? "Processing…" : "Run workflow"}</button></>}
+      {!connections[current.source] && <p>Connect this source simulator to run the ticket.</p>}
+      <button className="primary" disabled={busy || !connections[current.source]} onClick={run}><Play/> {busy ? "Processing…" : "Run workflow"}</button></>}
     </Panel><Panel title="Execution trace">
       {err && <p role="alert">{err}</p>}
       {result ? <><div className="decisionCard"><strong>{result.score.points}<small> / 100</small></strong><Badge v={result.score.category}/></div>

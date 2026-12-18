@@ -238,6 +238,7 @@ def test_multiple_profiles(monkeypatch):
     ] == "2"
     monkeypatch.setenv("LLM_MODE", "live")
     monkeypatch.setenv("GEMINI_API_KEY_2", "present-only")
+    monkeypatch.setenv("GEMINI_PROFILE_2_INDEPENDENT_PROJECT", "false")
     monkeypatch.setenv("CONFIRMED_FREE_PROVIDERS", "")
     assert not providers.enabled("gemini")
     monkeypatch.setenv("CONFIRMED_FREE_PROVIDERS", "gemini:2:test")

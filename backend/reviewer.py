@@ -15,9 +15,9 @@ from sqlalchemy.pool import StaticPool
 
 from backend.coordination import isolated
 from backend.db import Base, Session
-from backend.domain import SimulatedWebsite, SimulatedInstagram, SimulatedCRM, DM
+from backend.domain import SimulatedWebsite, SimulatedInstagram, SimulatedCRM, DM, edges
 from backend.progress import request_id, sink
-from backend.workflow import ingest
+from backend.workflow import ingest, move, ensure_review
 
 router = APIRouter(prefix="/api/demo")
 COOKIE = "prewise_review"
@@ -43,8 +43,20 @@ TICKET_NUMBERS = {
     )
 }
 
+# Extend the reviewer catalogue with the local recording scenarios.
+from backend.recording_cases import public_recording_queue
+
+EXTRA_CASES = {}
+for case in public_recording_queue()[11:]:
+    key = "ticket-" + case["id"].lower()
+    EXTRA_CASES[key] = case
+    SAMPLES[key] = (case["id"], case["text"])
+    TICKET_NUMBERS[key] = f"C{len(TICKET_NUMBERS) + 1:02}"
+
 
 def sample_source(key):
+    if key in EXTRA_CASES:
+        return EXTRA_CASES[key]["source"]
     return "instagram" if key.startswith("ig-") else "crm" if key.startswith("crm-") else "website"
 
 
@@ -192,16 +204,19 @@ def execute(run_id: UUID, request: Request):
                 raise ValueError("Session expired")
             with workspace(snapshot[0]) as (engine, factory):
                 body = SAMPLES[row[0]][1]
+                contact = EXTRA_CASES.get(row[0], {})
                 # Stable event identity makes a repeated sample idempotent.
                 event_id = "reviewer-" + row[0]
                 source = sample_source(row[0])
                 if source == "instagram":
-                    data = SimulatedInstagram(event_id=event_id, sender="synthetic-reviewer",
-                        message=DM(text=body), email="demo.instagram@example.invalid")
+                    data = SimulatedInstagram(event_id=event_id, sender=contact.get("sender", "synthetic-reviewer"),
+                        message=DM(text=body), email=contact.get("email", "demo.instagram@example.invalid"))
                 elif source == "crm":
-                    data = SimulatedCRM(event_id=event_id, crm_id=event_id, enquiry=body, consent=True)
+                    data = SimulatedCRM(event_id=event_id, crm_id=contact.get("crm_id", event_id),
+                        enquiry=body, email=contact.get("email"), name=contact.get("name"), consent=True)
                 else:
-                    data = SimulatedWebsite(event_id=event_id, enquiry=body, consent=True)
+                    data = SimulatedWebsite(event_id=event_id, enquiry=body, consent=True,
+                        email=contact.get("email"), name=contact.get("name"), company=contact.get("company"))
                 if os.getenv("LLM_MODE", "live") != "live":
                     raise ValueError("Live inference is required")
                 result = ingest(data, factory=factory, version="v3_1")
@@ -346,9 +361,45 @@ def reviewer_lead(lead_id: int, request: Request):
         def history(table, *names):
             return [fields(a, *names) for a in s.query(table).filter_by(lead_id=lead_id).order_by(table.id.desc())]
         return dict(**fields(lead, "profile", "score", "status", "route", "source"),
-            actions=[], events=history(Receipt, "raw", "result"), activity=history(Activity, "detail"),
+            actions=[a for a in edges[lead.status] if a in ("CLOSED", "HANDED_OVER", "OPTED_OUT")],
+            events=history(Receipt, "raw", "result"), activity=history(Activity, "detail"),
             messages=history(Outbox, "message", "booking", "state"),
             reviews=history(Review, "reason", "resolution"))
+
+
+@router.post("/leads/{lead_id}/{action}")
+def reviewer_action(lead_id: int, action: str, request: Request):
+    from backend.db import Lead, Review, Activity
+    require_write(request)
+    key = session_id(request)
+    if action not in ("CLOSED", "HANDED_OVER", "OPTED_OUT"):
+        raise HTTPException(409, "Illegal action")
+    with Session.begin() as s:
+        snapshot = s.execute(text("SELECT snapshot FROM reviewer_sessions WHERE id=:id AND expires_at>now() FOR UPDATE"), {"id": key}).first()
+        if not snapshot:
+            raise HTTPException(401, "Reviewer session expired")
+        with workspace(snapshot[0]) as (engine, factory):
+            with factory.begin() as local:
+                lead = local.get(Lead, lead_id)
+                if not lead or action not in edges[lead.status]:
+                    raise HTTPException(409, "Illegal action")
+                move(local, lead, action)
+                lead.route = {"CLOSED": "closed", "OPTED_OUT": "suppress", "HANDED_OVER": "review"}[action]
+                if action == "HANDED_OVER":
+                    ensure_review(local, lead_id, "Reviewer requested")
+                elif action == "CLOSED":
+                    for review in local.query(Review).filter_by(lead_id=lead_id, resolution=None):
+                        review.resolution = action
+                    local.add(Activity(lead_id=lead_id, detail="Human review resolved by reviewer · lead closed"))
+            raw = engine.raw_connection()
+            try:
+                data = raw.driver_connection.serialize()
+            finally:
+                raw.close()
+            if len(data) > 8_000_000:
+                raise HTTPException(413, "Session size exceeded")
+            s.execute(text("UPDATE reviewer_sessions SET snapshot=:snapshot WHERE id=:id"), dict(snapshot=data, id=key))
+    return {"status": action}
 
 
 @router.get("/benchmark-metadata")
