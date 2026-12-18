@@ -1,0 +1,18 @@
+{
+  "v3": {
+    "prompt_chars": 2290,
+    "words": 321,
+    "schema_chars": 2971,
+    "input_chars": 5418,
+    "estimated_prompt_tokens": 572,
+    "estimated_input_tokens": 1540
+  },
+  "v3_1": {
+    "prompt_chars": 1786,
+    "words": 250,
+    "schema_chars": 2173,
+    "input_chars": 4116,
+    "estimated_prompt_tokens": 446,
+    "estimated_input_tokens": 1170
+  }
+}

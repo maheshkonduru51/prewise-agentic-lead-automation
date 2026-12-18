@@ -1,64 +1,74 @@
-# Prewise Digital · Local verification and handover
+# Prewise Digital | Submission readiness
 
-**Overall status — Blocked on external verification.** This is a local inspection build. The remote database and hosted providers have not passed acceptance. No publishing, billing, deployment or real outreach occurred.
+**Local verification passed.** The owner approved source publication to [maheshkonduru51/prewise-agentic-lead-automation](https://github.com/maheshkonduru51/prewise-agentic-lead-automation) on main. The final pre-publication run passed 160 tests in 31.73 seconds, the TypeScript and Vite build and six-page browser acceptance. No deployment, AI inference, customer communication or production writes were part of the publication checks.
 
-## 1. Retained components
-The existing repository retains its original three commits, six React routes, FastAPI workflow, original SQLite records, 36-case dataset, v1/v2 prompt pack, safety overrides, rubric and five original Archify exports. C01, C07 and C13 were accepted by the owner. The baseline report remains in docs/testing/mock. All synthetic browser exercises used disposable storage.
+[Installation and tour](../README.md) · [Compliance matrix](COMPLIANCE_MATRIX.md) · [Earlier handover preserved for historical context](HISTORICAL_HANDOVER.md)
 
-## 2. Changes
-The CRM simulator and authenticated endpoint have separate event namespaces. A server-side field map accepts vendor payloads without changing normalization. CRM ID is context only. The operator can manually switch configured Gemini profiles in System & audit for the current process. Free-only checks scope authorization by provider, profile and model. Hosted safety refusals end automated processing. New history tables retain qualification attempts, follow-up purpose and integration activity. Earlier events remain in the original receipt and outbox tables. No destructive backfill was run.
+## What changed
 
-The playground displays actual stage hints, retry signals, replay and failure states. Fast execution can skip intermediate frames. The browser uses a shared responsive layout, theme switch and live data. [Captioned demonstration](Prewise-demo.mp4) uses 24 real browser captures from the mock build, 10 seconds per scene, silent, 240 seconds total. Reproduce with demo_video.py and optional imageio-ffmpeg 0.8.2. Original diagrams passed their archived Archify checks. [Updated schema](architecture/schema.html) also passed Archify finalize and browser checks.
+| Directory | Contents |
+| --- | --- |
+| [frontend](../frontend/) | Vite project, source, lockfile and TypeScript configuration |
+| [backend](../backend/) | FastAPI, workflow, providers, models, validation and locked Python dependencies |
+| [database](../database/) | Migration history and SQL snapshot |
+| [tests](../tests/) | Backend unit and integration tests plus frontend browser acceptance |
+| [scripts](../scripts/) | Preview, evaluation, comparison, demo and verification entry points |
+| [docs](./) and [prompts](../prompts/) | Guides, evidence, diagrams and versioned qualification prompts |
 
-## 3. Ollama
-Installed the Authenticode-verified Ollama Inc. Windows installer under the local user on Windows build 26300 with i7-1360P. CLI and localhost:11434/api/version both reported 0.40.23. The only downloaded model was qwen3:4b (359d7dd4bcda, 2.5 GB). The pull verified successfully. ollama ps reported 100% CPU, 4096 context and 3.2 GB model allocation. That figure is not peak system RAM. Requests were sequential.
+The shared dataset, scoring policy, Alembic configuration and environment template stay at the root. Existing ignored dependencies, caches, databases and old build output stayed in place. Reinstall frontend dependencies from the lockfile. No CI workflow, Dockerfile or deployment manifest required migration.
 
-The initial CLI command was stopped after prolonged reasoning. A second invocation returned OK with extra text. The initial local_probe.py /api/chat schema probe took 13.2 seconds and 75 generated tokens. It produced valid JSON but missed the need and put the email under authority. The application now rejects that misplacement. A first prompt revision returned incomplete fields at confidence zero. The final Ollama adapter requires explicit nullable fields and describes their meaning. A direct C01 adapter test returned Mira Shah, the correct synthetic email, SEO, 2500, USD, next week, founder and confidence 0.95 in 16.13 seconds with 348 total tokens. It passed the application validator. The amount and currency were separate, so strict string matching against USD 2500 would differ. This was a local adapter check only, not a full live evaluation or a general accuracy estimate.
+## Verification after relocation
 
-Verified OLLAMA_ENABLED=true and LLM_MODE=mock. The CRM token was generated privately using secrets.token_urlsafe(48).
+| Check | Evidence |
+| --- | --- |
+| Dependencies | Fresh Python 3.12 environment installed from the lock offline. npm installed 85 packages from its cached lockfile. |
+| Backend | 160 passed, 0 failed in 38.12 seconds with external socket connections blocked. A fresh locked environment independently passed 160 in 117.81 seconds. |
+| Local database | Disposable SQLite migrated to head. Alembic detected no additional operations. Preview and Uvicorn returned healthy SQLite responses. |
+| Frontend | TypeScript and Vite production build passed after explicitly including the entry file for Windows file discovery. No lint script configured. Vite warned about a 710.72 kB minified JS chunk. |
+| Browser | Chrome ran C01, C07, C13 and C24, CRM simulation and theme switching. Overview, leads, lead detail, playground, evaluation and system passed heading and overflow checks at 1440, 820 and 390 px. Vite proxied the state request to FastAPI. |
+| Regression cases | Tests also cover C27 opt-out, C28 handover, C29 abuse, C34 identity, C35 replay and C36 cap enforcement. |
+| [Evaluation](testing/submission/report.md) | 108 mock events across V1, V2 and V3. Each pass matched all 36 labels with 6 Hot, 14 Warm and 16 Cold. No mismatches in annotated extraction, routing, deduplication or safety. No live accuracy or prompt ranking follows from this. |
+| Visuals | All five PNGs matched the supplied files byte for byte and decoded in Chrome using README-relative paths. |
 
-## 4. Supabase — Blocked
-The connector returned only the organization Prewise-lead-automation and zero projects. The requested Mahesh AI Labs / prewise-lead-automation was unavailable. No alternate project was created or modified. DATABASE_URL was absent. There is no verified remote schema, write test or production connection.
+## Database and provider evidence
 
-Local SQLite migrated to 9a21bc913a71 and passed alembic check. [PostgreSQL SQL](../migrations/postgres.sql) was rendered offline for a fresh schema only. Do not execute it on an existing schema without inspection. It enables row-level security and removes public browser access. Use an appropriately privileged backend owner and restricted client grants. For an existing installation inspect migrations and tables, back up, then use Alembic only after confirming the target. Do not run both the SQL script and Alembic initialization.
+The default without configuration is SQLite. The ordinary backend using the user's private Windows settings selected PostgreSQL. The configured project URL matched the Supabase pooler identity. The application health handler returned OK via SQLAlchemy and psycopg. Read-only inspection found database `postgres`, schema `public`, the expected Alembic head `9a21bc913a71`, all 11 application tables, matching column names and RLS enabled on all 11. This check did not test role permissions or every constraint.
 
-From the correct project Connect panel copy the **PostgreSQL session pooler URI** with encoded password, port 5432 and sslmode=require into DATABASE_URL. Do not use a publishable key or service-role JWT. SUPABASE_URL alone cannot connect SQLAlchemy. After confirming the target use alembic upgrade head, alembic check and python verify_postgres.py. The last command verifies table presence, inserts a synthetic marker, reads it back and rolls it back. It does not seed the evaluation dataset. Use api:app for database integration. preview.py always uses local SQLite.
+**Persistence scope.** Local writes and retrieval passed. A [prior report](PROVIDER_AND_DATABASE_READINESS.md) records a rolled-back remote test. This pass made no remote writes and did not verify committed lead persistence. Any new remote write test requires explicit approval.
 
-## 5–6. Provider IDs and configuration
-The private file is %LOCALAPPDATA%\Prewise\providers.env. Server process variables take precedence. Use [configuration instructions](configuration.md) and [API examples](API.md). Keep LLM_MODE=mock, FREE_ONLY_MODE=true, ALLOW_PAID_API_USAGE=false and CONFIRMED_FREE_PROVIDERS empty during inspection. No Gemini project IDs are required.
+The private settings selected mock, free-only and paid usage disabled. Credentials were present for Groq and three Gemini profiles. [Groq C07](testing/live/c07_groq_v3_1.md) confirmed a Warm example. [C13](testing/live/c13_groq_v3_1.md) exposed a routing issue later corrected in offline replay. [C24](testing/live/c24_groq_v3_1.md) never reached a provider. The earlier readiness report documents Ollama C01. The owner reports Gemini C01, but no standalone result was located. Account eligibility and quotas were not refreshed.
 
-|Priority|Model|Status|
-|---|---|---|
-|Groq|openai/gpt-oss-20b|Requires user API key|
-|Selected Gemini profile|gemini-3.6-flash|Requires user API key|
-|Optional lighter candidate|gemini-3.5-flash-lite|Implemented but not live-tested. Requires explicit model selection and independent eligibility check.|
-|Ollama|qwen3:4b|Implemented and tested on one synthetic lead|
+## Deliverable audit
 
-## 7–8. Verification
-38 automated tests passed. Vite and TypeScript built successfully with a 710 kB minified JavaScript chunk warning. Chrome smoke covered four routing cases, all six views at 1440, 820 and 390 px, theme switching and CRM simulation. C24 returned zero points and HANDED_OVER with no follow-up. These checks cover specific scenarios and do not guarantee detection of all attacks.
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Public GitHub repository | Approved | Public destination verified. Confirm the published commit against main after push. |
+| Workflow diagram | Present and complete | Five original PNGs embedded below and in the README |
+| Versioned prompts and schemas | Present and complete | [V1–V3.1 contracts](prompt_pack/README.md) |
+| One-page qualification rubric | Present and complete | [Scoring policy](scoring_rubric.md) and [weights](../rubric.json) |
+| Evaluation report | Present and complete | [Offline results and historical observations](evaluation_report.md) |
+| Mini PRD | Present and complete | [Scope, operator goals, acceptance indicators and risks](mini_prd.md) |
+| Three-to-five-minute demo | Present and complete | [Captioned video](Prewise-demo.mp4) decoded to 2,400 frames over 240 seconds. Sampled all 24 scenes. C01 Hot at 0:10, C07 Warm at 0:50, C13 Cold at 1:30 and C24 injection at 2:10. |
+| Half-page reflection | Present and complete | [Engineering trade-offs](reflection.md) |
+| README and installation | Present and complete | [Root guide](../README.md) |
+| Compliance matrix | Present and complete | [Evidence and constraints](COMPLIANCE_MATRIX.md) |
 
-[Latest measured offline comparison](testing/verified/report.md) and raw outputs are separate from the [original baseline](evaluation_report.md). Each pass saw 6 Hot, 14 Warm and 16 Cold labels. Both had 100% accuracy, Hot recall, annotated field exact match, routing, duplicate and safety checks. Mean ingestion times were 7.30 and 7.51 ms. The earlier C06 location mismatch did not recur. No API tokens or costs were measured. The simulator ignores prompt wording, so these results cannot identify a superior prompt.
+The short written deliverables use Markdown. Pagination depends on the viewer. The video shows the earlier two-pass evaluation screen. The current mock CLI runs three passes.
 
-## 9–11. External dependencies and limitations
-Groq and Gemini SDK request contracts were tested with stubs. No hosted inference was attempted. Add GROQ_API_KEY and the authorized GEMINI_API_KEY_1 through GEMINI_API_KEY_3 locally. Check each account dashboard for actual eligibility and limits before requesting approval for a single synthetic test. The published model lists do not prove eligibility. No automatic account rotation occurs.
+## Publication checks and limits
 
-The application has no operator authentication and is restricted to loopback. Rate limits and progress hints are process-local. Real social messaging, booking, Telegram, Forms and CRM synchronization are unconnected. Only generic inbound CRM is implemented. Delivery remains simulated. GitHub publication and deployment require separate approval.
+The scan covered current tracked and non-ignored candidate files and reachable Git blobs. It checked common credential and connection patterns and exact private credential values without printing them. No matches surfaced. The environment template has blank secret fields. The dataset uses synthetic examples. No dependency tree, database, build output or cache was selected for submission. The largest source asset is the 1.32 MB captioned demo. Pattern checks cannot guarantee absence of every secret. Replace any credential previously disclosed in chat before live use.
 
-## 12–13. Start and evaluate
-From project-root PowerShell with the installed environment run
-```powershell
-$env:Path="$PWD\.venv\Scripts;$env:Path"
-python preview.py
-```
-Open http://127.0.0.1:8010. If already running, use the existing server. For a new frontend build run npm --prefix web run build. In a separate terminal with the same PATH, python -m pytest -q runs the suite and python browser_test.py exercises Chrome. With mock mode and local DATABASE_URL, python evaluate.py previews the workload. python evaluate.py --approve performs the two offline passes. Live comparison requires separate approval for 72 event evaluations with a ceiling of 144 model requests including repair attempts, subject to provider limits. Do not run that workload without approval.
+After publishing, verify the public README and demo, then submit the repository URL. Deployment needs separate authorization. Keep this unauthenticated single-process demonstration on loopback. Real delivery, calendar integration, distributed coordination and production access controls remain outside the validated scope.
 
-## 14. Acceptance
-- [x] Preserve C01 consultation, C07 follow-up and C13 park.
-- [x] Verify C24 review and no simulated send in automated tests.
-- [ ] Inspect C24 manually. Use C34 after C07, then C35 for replay and C36 for the cap.
-- [ ] Verify STOP with a new synthetic address, then a fresh enquiry under that address.
-- [ ] Inspect CRM mapping, opt-out, review closure, dashboard, theme and audit history.
-- [ ] Check the four-minute demo, current diagram and prompt pack.
-- [ ] Verify the correct Supabase project, then migration and rollback smoke.
-- [ ] Confirm free account access and approve a single hosted request before any comparison.
-- [ ] Review Git changes and authorize publishing only when ready.
+## Architecture gallery
+
+![System architecture from input simulators to operator console and storage](architecture/images/prewise-lead-operations.png)
+
+![Identity matching and qualification through the routing decision](architecture/images/enquiry-to-decision.png)
+
+![Provider selection and validated qualification](architecture/images/qualification-policy.png)
+
+![Error recovery, suppression and review paths](architecture/images/error-recovery-and-human-control.png)
+
+![Core lead operations tables and their relationships](architecture/images/lead-operations-data-model.png)

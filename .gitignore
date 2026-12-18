@@ -15,3 +15,10 @@ results/
 *.finalize*.json
 *.delivery-pending.json
 .archify*/
+
+providers.env
+.ruff_cache/
+*.py[cod]
+*.sqlite*
+*.pem
+*.key

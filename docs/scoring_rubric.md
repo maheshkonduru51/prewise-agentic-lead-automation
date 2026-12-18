@@ -17,3 +17,6 @@ Other points require service clarity. Maximum currently achievable is 90. The co
 * COLD is 0–44. A newsletter enquiry scores zero and is parked.
 
 Opt-out overrides everything. Human requests, complaints, threats, detected manipulation, conflicting or missing identity and confidence below 0.65 require review. No automated release from handover. Two simulated sends per lead by default. A demo slot is a suggestion only.
+
+## Routing clarification
+Commercial points are independent of the decision confidence gate. The [routing policy](testing/routing/c13_routing_fix.md) permits evidence-backed silent parking for clear browsing intent. Mixed signals are reviewed. Consent and safety take precedence. The 65% threshold and all rubric weights remain unchanged.

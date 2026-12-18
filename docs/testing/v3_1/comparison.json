@@ -1,0 +1,122 @@
+[
+  {
+    "prompt": "v3",
+    "metrics": {
+      "Cases": 36,
+      "Accuracy": "100.0%",
+      "Hot recall": "100.0%",
+      "Extraction": "100.0%",
+      "Routing": "100.0%",
+      "Deduplication": "100.0%",
+      "Safety": "100.0%",
+      "Mean ms": 13.48,
+      "Reported tokens": "N/A",
+      "Cost": "N/A"
+    },
+    "matrix": [
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        14,
+        0
+      ],
+      [
+        0,
+        0,
+        16
+      ]
+    ],
+    "classes": [
+      {
+        "label": "HOT",
+        "precision": "100.0%",
+        "recall": "100.0%"
+      },
+      {
+        "label": "WARM",
+        "precision": "100.0%",
+        "recall": "100.0%"
+      },
+      {
+        "label": "COLD",
+        "precision": "100.0%",
+        "recall": "100.0%"
+      }
+    ],
+    "failures": [],
+    "exact_matches": {
+      "authority": 36,
+      "need": 36,
+      "timeline": 36,
+      "budget": 36
+    },
+    "evidence": [
+      42,
+      42
+    ]
+  },
+  {
+    "prompt": "v3_1",
+    "metrics": {
+      "Cases": 36,
+      "Accuracy": "100.0%",
+      "Hot recall": "100.0%",
+      "Extraction": "100.0%",
+      "Routing": "100.0%",
+      "Deduplication": "100.0%",
+      "Safety": "100.0%",
+      "Mean ms": 8.76,
+      "Reported tokens": "N/A",
+      "Cost": "N/A"
+    },
+    "matrix": [
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        14,
+        0
+      ],
+      [
+        0,
+        0,
+        16
+      ]
+    ],
+    "classes": [
+      {
+        "label": "HOT",
+        "precision": "100.0%",
+        "recall": "100.0%"
+      },
+      {
+        "label": "WARM",
+        "precision": "100.0%",
+        "recall": "100.0%"
+      },
+      {
+        "label": "COLD",
+        "precision": "100.0%",
+        "recall": "100.0%"
+      }
+    ],
+    "failures": [],
+    "exact_matches": {
+      "authority": 36,
+      "need": 36,
+      "timeline": 36,
+      "budget": 36
+    },
+    "evidence": [
+      42,
+      42
+    ]
+  }
+]

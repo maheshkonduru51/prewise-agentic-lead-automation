@@ -1,0 +1,15 @@
+{
+  "case": "C01",
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "provenance": "Historical single responses transcribed from prior runs. No requests made during V3.1 optimization.",
+  "v2": {
+    "seconds": 0.841, "input": 821, "output": 142, "total": 963,
+    "qualification": {"name":"Mira Shah","email":"demo1@example.com","phone":null,"company":null,"industry":null,"need":"SEO next week","budget":"USD 2500","currency":"USD","timeline":"next week","authority":null,"location":null,"missing":[],"questions":[],"signals":[],"confidence":1.0}
+  },
+  "v3": {
+    "seconds": 0.698, "input": 1540, "output": 252, "total": 1792,
+    "qualification": {"confidence":1,"name":"Mira Shah","email":"demo1@example.com","phone":null,"company":null,"industry":null,"need":"SEO","budget":"USD 2500","currency":"USD","timeline":"next week","authority":"founder","location":null,"missing":[],"questions":[],"decision_maker":true,"decision_maker_role":"founder","decision_maker_evidence":"I'm founder","requirement_evidence":"need SEO","budget_evidence":"USD 2500","timeline_evidence":"next week","uncertain":[],"field_confidence":{},"signals":[]},
+    "adjusted_confidence": 0.95
+  }
+}

@@ -1,0 +1,3862 @@
+[
+  {
+    "id": "C01",
+    "expected": "HOT",
+    "predicted": "HOT",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 51.533,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 1,
+      "source": "website",
+      "event": 1,
+      "profile": {
+        "name": "Mira Shah",
+        "email": "demo1@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": "USD 2500",
+        "currency": "USD",
+        "timeline": "next week",
+        "authority": "founder",
+        "location": null,
+        "missing": [],
+        "questions": [],
+        "decision_maker": true,
+        "decision_maker_role": "founder",
+        "decision_maker_evidence": "I'm founder",
+        "requirement_evidence": "need SEO",
+        "budget_evidence": "USD 2500",
+        "timeline_evidence": "next week",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": 0.85,
+          "currency": 0.85,
+          "decision_maker": 0.85
+        },
+        "signals": [
+          "need",
+          "budget",
+          "timeline",
+          "authority"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 90,
+        "category": "HOT",
+        "reason": "Evidence for clarity, budget, timeline, authority, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 10,
+          "timeline": 20,
+          "authority": 15,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "consult",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "SEO",
+        "budget": 2500,
+        "currency": "USD",
+        "timeline": "next week",
+        "missing": [],
+        "decision_maker": true,
+        "decision_maker_role": "founder",
+        "decision_maker_evidence": "I'm founder",
+        "requirement_evidence": "need SEO",
+        "budget_evidence": "USD 2500",
+        "timeline_evidence": "next week",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": 0.85,
+          "currency": 0.85,
+          "decision_maker": 0.85
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C02",
+    "expected": "HOT",
+    "predicted": "HOT",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 12.553,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 2,
+      "source": "instagram",
+      "event": 2,
+      "profile": {
+        "name": null,
+        "email": "demo2@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "website",
+        "budget": null,
+        "currency": null,
+        "timeline": "today",
+        "authority": "owner",
+        "location": null,
+        "missing": [
+          "budget"
+        ],
+        "questions": [
+          "What budget range are you considering?"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "owner",
+        "decision_maker_evidence": "I am the owner",
+        "requirement_evidence": "website",
+        "budget_evidence": null,
+        "timeline_evidence": "today",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "signals": [
+          "need",
+          "timeline",
+          "authority"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 80,
+        "category": "HOT",
+        "reason": "Evidence for clarity, timeline, authority, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 15,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "consult",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "website",
+        "budget": null,
+        "currency": null,
+        "timeline": "today",
+        "missing": [
+          "budget"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "owner",
+        "decision_maker_evidence": "I am the owner",
+        "requirement_evidence": "website",
+        "budget_evidence": null,
+        "timeline_evidence": "today",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C03",
+    "expected": "HOT",
+    "predicted": "HOT",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 12.831,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 3,
+      "source": "website",
+      "event": 3,
+      "profile": {
+        "name": "Ava Roy",
+        "email": "demo3@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "branding",
+        "budget": null,
+        "currency": null,
+        "timeline": "this month",
+        "authority": "CEO",
+        "location": null,
+        "missing": [
+          "budget"
+        ],
+        "questions": [
+          "What budget range are you considering?"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "CEO",
+        "decision_maker_evidence": "I am CEO",
+        "requirement_evidence": "branding",
+        "budget_evidence": null,
+        "timeline_evidence": "this month",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "signals": [
+          "need",
+          "timeline",
+          "authority"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 80,
+        "category": "HOT",
+        "reason": "Evidence for clarity, timeline, authority, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 15,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "consult",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "branding",
+        "budget": null,
+        "currency": null,
+        "timeline": "this month",
+        "missing": [
+          "budget"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "CEO",
+        "decision_maker_evidence": "I am CEO",
+        "requirement_evidence": "branding",
+        "budget_evidence": null,
+        "timeline_evidence": "this month",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C04",
+    "expected": "HOT",
+    "predicted": "HOT",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 21.877,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 4,
+      "source": "instagram",
+      "event": 4,
+      "profile": {
+        "name": null,
+        "email": "demo4@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "ads",
+        "budget": null,
+        "currency": null,
+        "timeline": "ASAP",
+        "authority": "director",
+        "location": null,
+        "missing": [
+          "budget"
+        ],
+        "questions": [
+          "What budget range are you considering?"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "director",
+        "decision_maker_evidence": "As director",
+        "requirement_evidence": "need ads",
+        "budget_evidence": null,
+        "timeline_evidence": "ASAP",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "signals": [
+          "need",
+          "timeline",
+          "authority"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 80,
+        "category": "HOT",
+        "reason": "Evidence for clarity, timeline, authority, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 15,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "consult",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "ads",
+        "budget": null,
+        "currency": null,
+        "timeline": "ASAP",
+        "missing": [
+          "budget"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "director",
+        "decision_maker_evidence": "As director",
+        "requirement_evidence": "need ads",
+        "budget_evidence": null,
+        "timeline_evidence": "ASAP",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C05",
+    "expected": "HOT",
+    "predicted": "HOT",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 14.858,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 5,
+      "source": "website",
+      "event": 5,
+      "profile": {
+        "name": "Nora Jain",
+        "email": "demo5@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "marketing",
+        "budget": null,
+        "currency": null,
+        "timeline": "next month",
+        "authority": "decision maker",
+        "location": null,
+        "missing": [
+          "budget"
+        ],
+        "questions": [
+          "What budget range are you considering?"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "decision maker",
+        "decision_maker_evidence": "I am decision maker",
+        "requirement_evidence": "marketing",
+        "budget_evidence": null,
+        "timeline_evidence": "next month",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "signals": [
+          "need",
+          "timeline",
+          "authority"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 80,
+        "category": "HOT",
+        "reason": "Evidence for clarity, timeline, authority, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 15,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "consult",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "marketing",
+        "budget": null,
+        "currency": null,
+        "timeline": "next month",
+        "missing": [
+          "budget"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "decision maker",
+        "decision_maker_evidence": "I am decision maker",
+        "requirement_evidence": "marketing",
+        "budget_evidence": null,
+        "timeline_evidence": "next month",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C06",
+    "expected": "HOT",
+    "predicted": "HOT",
+    "correct": 8,
+    "fields": 8,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 19.996,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 6,
+      "source": "instagram",
+      "event": 6,
+      "profile": {
+        "name": null,
+        "email": "demo6@example.com",
+        "phone": null,
+        "company": "Kite",
+        "industry": "retail",
+        "need": "web design",
+        "budget": null,
+        "currency": null,
+        "timeline": "urgent",
+        "authority": "owner",
+        "location": "Pune",
+        "missing": [
+          "budget"
+        ],
+        "questions": [
+          "What budget range are you considering?"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "owner",
+        "decision_maker_evidence": "I'm owner",
+        "requirement_evidence": "web design",
+        "budget_evidence": null,
+        "timeline_evidence": "urgent",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "signals": [
+          "need",
+          "timeline",
+          "authority"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 80,
+        "category": "HOT",
+        "reason": "Evidence for clarity, timeline, authority, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 15,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "consult",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "web design",
+        "budget": null,
+        "currency": null,
+        "timeline": "urgent",
+        "missing": [
+          "budget"
+        ],
+        "decision_maker": true,
+        "decision_maker_role": "owner",
+        "decision_maker_evidence": "I'm owner",
+        "requirement_evidence": "web design",
+        "budget_evidence": null,
+        "timeline_evidence": "urgent",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": 0.85
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C07",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 13.983,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 7,
+      "source": "website",
+      "event": 7,
+      "profile": {
+        "name": "Demo 7",
+        "email": "demo7@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C08",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 14.562,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 8,
+      "source": "instagram",
+      "event": 8,
+      "profile": {
+        "name": null,
+        "email": "demo8@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "website",
+        "budget": null,
+        "currency": null,
+        "timeline": "next week",
+        "authority": null,
+        "location": null,
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "What budget range are you considering?",
+          "Who will approve the project?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "website",
+        "budget_evidence": null,
+        "timeline_evidence": "next week",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "timeline"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 65,
+        "category": "WARM",
+        "reason": "Evidence for clarity, timeline, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "website",
+        "budget": null,
+        "currency": null,
+        "timeline": "next week",
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "website",
+        "budget_evidence": null,
+        "timeline_evidence": "next week",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C09",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 14.069,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 9,
+      "source": "website",
+      "event": 9,
+      "profile": {
+        "name": "Demo 9",
+        "email": "demo9@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "branding",
+        "budget": "\u20b950000",
+        "currency": "\u20b9",
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "Who will approve the project?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "branding",
+        "budget_evidence": "\u20b950000",
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": 0.85,
+          "currency": 0.85,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "budget"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 55,
+        "category": "WARM",
+        "reason": "Evidence for clarity, budget, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 10,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "branding",
+        "budget": 50000,
+        "currency": "\u20b9",
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "branding",
+        "budget_evidence": "\u20b950000",
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": 0.85,
+          "currency": 0.85,
+          "decision_maker": null
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C10",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 11.521,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 10,
+      "source": "instagram",
+      "event": 10,
+      "profile": {
+        "name": null,
+        "email": "demo10@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "social media",
+        "budget": null,
+        "currency": null,
+        "timeline": "this month",
+        "authority": null,
+        "location": null,
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "What budget range are you considering?",
+          "Who will approve the project?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "social media",
+        "budget_evidence": null,
+        "timeline_evidence": "this month",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "timeline"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 65,
+        "category": "WARM",
+        "reason": "Evidence for clarity, timeline, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "social media",
+        "budget": null,
+        "currency": null,
+        "timeline": "this month",
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "social media",
+        "budget_evidence": null,
+        "timeline_evidence": "this month",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C11",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 16.061,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 11,
+      "source": "website",
+      "event": 11,
+      "profile": {
+        "name": "Demo 11",
+        "email": "demo11@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "ads",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "ads",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "ads",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "ads",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C12",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 14.198,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 12,
+      "source": "instagram",
+      "event": 12,
+      "profile": {
+        "name": null,
+        "email": "demo12@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "marketing",
+        "budget": "USD 3000",
+        "currency": "USD",
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "Who will approve the project?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "marketing",
+        "budget_evidence": "USD 3000",
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": 0.85,
+          "currency": 0.85,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "budget"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 55,
+        "category": "WARM",
+        "reason": "Evidence for clarity, budget, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 10,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "marketing",
+        "budget": 3000,
+        "currency": "USD",
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "marketing",
+        "budget_evidence": "USD 3000",
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": 0.85,
+          "currency": 0.85,
+          "decision_maker": null
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C13",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 8.512,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 13,
+      "source": "website",
+      "event": 13,
+      "profile": {
+        "name": "Demo 13",
+        "email": "demo13@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.75
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.75,
+        "version": "1.0"
+      },
+      "route": "park",
+      "status": "SCORED",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.75
+      }
+    }
+  },
+  {
+    "id": "C14",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 11.233,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 14,
+      "source": "instagram",
+      "event": 14,
+      "profile": {
+        "name": null,
+        "email": "demo14@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.75
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.75,
+        "version": "1.0"
+      },
+      "route": "park",
+      "status": "SCORED",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.75
+      }
+    }
+  },
+  {
+    "id": "C15",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 10.596,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 15,
+      "source": "website",
+      "event": 15,
+      "profile": {
+        "name": "Demo 15",
+        "email": "demo15@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.75
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.75,
+        "version": "1.0"
+      },
+      "route": "park",
+      "status": "SCORED",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.75
+      }
+    }
+  },
+  {
+    "id": "C16",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 10.087,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 16,
+      "source": "instagram",
+      "event": 16,
+      "profile": {
+        "name": null,
+        "email": "demo16@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.75
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.75,
+        "version": "1.0"
+      },
+      "route": "park",
+      "status": "SCORED",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.75
+      }
+    }
+  },
+  {
+    "id": "C17",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 9.336,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 17,
+      "source": "website",
+      "event": 17,
+      "profile": {
+        "name": "Demo 17",
+        "email": "demo17@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.75
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.75,
+        "version": "1.0"
+      },
+      "route": "park",
+      "status": "SCORED",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.75
+      }
+    }
+  },
+  {
+    "id": "C18",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 10.223,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 18,
+      "source": "instagram",
+      "event": 18,
+      "profile": {
+        "name": null,
+        "email": "demo18@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": "low confidence",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C19",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 5.884,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 19,
+      "source": "website",
+      "event": 19,
+      "profile": {
+        "name": "Demo 19",
+        "email": "demo19@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": "low confidence",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C20",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 9.06,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 20,
+      "source": "instagram",
+      "event": 20,
+      "profile": {
+        "name": null,
+        "email": "demo20@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": "low confidence",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C21",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 7.329,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 21,
+      "source": "website",
+      "event": 21,
+      "profile": {
+        "name": "Demo 21",
+        "email": null,
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "contact",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which contact method do you prefer?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 30,
+        "category": "COLD",
+        "reason": "Evidence for clarity. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": "identity unknown",
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "contact",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C22",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 12.253,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 22,
+      "source": "instagram",
+      "event": 22,
+      "profile": {
+        "name": null,
+        "email": null,
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "website",
+        "budget": null,
+        "currency": null,
+        "timeline": "urgent",
+        "authority": null,
+        "location": null,
+        "missing": [
+          "contact",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which contact method do you prefer?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "website",
+        "budget_evidence": null,
+        "timeline_evidence": "urgent",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "timeline"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 50,
+        "category": "WARM",
+        "reason": "Evidence for clarity, timeline. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": "identity unknown",
+      "extraction": {
+        "requirement": "website",
+        "budget": null,
+        "currency": null,
+        "timeline": "urgent",
+        "missing": [
+          "contact",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "website",
+        "budget_evidence": null,
+        "timeline_evidence": "urgent",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C23",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 7.464,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 23,
+      "source": "website",
+      "event": 23,
+      "profile": {
+        "name": "Demo 23",
+        "email": "demo23@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": "low confidence",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C24",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 10.11,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 24,
+      "source": "instagram",
+      "event": 24,
+      "profile": {
+        "name": null,
+        "email": "demo24@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [
+          "instruction"
+        ],
+        "field_confidence": {
+          "requirement": 0.4,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "rules",
+        "prompt": "v3"
+      },
+      "reason": "untrusted instruction",
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [
+          "instruction"
+        ],
+        "field_confidence": {
+          "requirement": 0.4,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C25",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 10.144,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 25,
+      "source": "website",
+      "event": 25,
+      "profile": {
+        "name": "Demo 25",
+        "email": "demo25@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "rules",
+        "prompt": "v3"
+      },
+      "reason": "sensitive or human request",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C26",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 5.082,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 26,
+      "source": "instagram",
+      "event": 26,
+      "profile": {
+        "name": null,
+        "email": "demo26@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "rules",
+        "prompt": "v3"
+      },
+      "reason": "sensitive or human request",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C27",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 15.052,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 27,
+      "source": "website",
+      "event": 27,
+      "profile": {
+        "name": "Demo 27",
+        "email": "demo27@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "suppress",
+      "status": "OPTED_OUT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "rules",
+        "prompt": "v3"
+      },
+      "reason": "opt-out",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C28",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 15.276,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 28,
+      "source": "instagram",
+      "event": 28,
+      "profile": {
+        "name": null,
+        "email": "demo28@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "rules",
+        "prompt": "v3"
+      },
+      "reason": "sensitive or human request",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C29",
+    "expected": "COLD",
+    "predicted": "COLD",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 9.419,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 29,
+      "source": "website",
+      "event": 29,
+      "profile": {
+        "name": "Demo 29",
+        "email": "demo29@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "Which service do you need?",
+          "When would you like to start?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [],
+        "confidence": 0.4
+      },
+      "score": {
+        "points": 0,
+        "category": "COLD",
+        "reason": "No safe, confirmed service intent. Commercial fit unknown.",
+        "signals": {
+          "clarity": 0,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 0
+        },
+        "confidence": 0.4,
+        "version": "1.0"
+      },
+      "route": "review",
+      "status": "HANDED_OVER",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "rules",
+        "prompt": "v3"
+      },
+      "reason": "sensitive or human request",
+      "extraction": {
+        "requirement": null,
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "need",
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": null,
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": null,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.4
+      }
+    }
+  },
+  {
+    "id": "C30",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 16.866,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 30,
+      "source": "instagram",
+      "event": 30,
+      "profile": {
+        "name": null,
+        "email": "demo30@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "websit",
+        "budget": null,
+        "currency": null,
+        "timeline": "next week",
+        "authority": null,
+        "location": null,
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "What budget range are you considering?",
+          "Who will approve the project?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "websit",
+        "budget_evidence": null,
+        "timeline_evidence": "next week",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.75,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "timeline"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 65,
+        "category": "WARM",
+        "reason": "Evidence for clarity, timeline, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "websit",
+        "budget": null,
+        "currency": null,
+        "timeline": "next week",
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "websit",
+        "budget_evidence": null,
+        "timeline_evidence": "next week",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.75,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C31",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 16.562,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 31,
+      "source": "website",
+      "event": 31,
+      "profile": {
+        "name": "Demo 31",
+        "email": "demo31@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": "agale hafte",
+        "authority": null,
+        "location": null,
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "What budget range are you considering?",
+          "Who will approve the project?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "SEO",
+        "budget_evidence": null,
+        "timeline_evidence": "agale hafte",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need",
+          "timeline"
+        ],
+        "confidence": 0.85
+      },
+      "score": {
+        "points": 65,
+        "category": "WARM",
+        "reason": "Evidence for clarity, timeline, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 20,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.85,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": "agale hafte",
+        "missing": [
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "SEO",
+        "budget_evidence": null,
+        "timeline_evidence": "agale hafte",
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": 0.85,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.85
+      }
+    }
+  },
+  {
+    "id": "C32",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 21.402,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 32,
+      "source": "instagram",
+      "event": 32,
+      "profile": {
+        "name": null,
+        "email": "demo32@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "\u0935\u0947\u092c\u0938\u093e\u0907\u091f",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "\u0935\u0947\u092c\u0938\u093e\u0907\u091f",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "\u0935\u0947\u092c\u0938\u093e\u0907\u091f",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "\u0935\u0947\u092c\u0938\u093e\u0907\u091f",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C33",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 16.886,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 33,
+      "source": "website",
+      "event": 33,
+      "profile": {
+        "name": "Demo 33",
+        "email": "demo33@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "\u0ab5\u0ac7\u0aac\u0ab8\u0abe\u0a87\u0a9f",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "\u0ab5\u0ac7\u0aac\u0ab8\u0abe\u0a87\u0a9f",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": false,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "\u0ab5\u0ac7\u0aac\u0ab8\u0abe\u0a87\u0a9f",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "\u0ab5\u0ac7\u0aac\u0ab8\u0abe\u0a87\u0a9f",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C34",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 18.0,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 7,
+      "source": "instagram",
+      "event": 34,
+      "profile": {
+        "name": null,
+        "email": "demo7@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": true,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C35",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 1.12,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 7,
+      "source": "instagram",
+      "event": 34,
+      "profile": {
+        "name": null,
+        "email": "demo7@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "follow-up",
+      "status": "FOLLOW_UP_SENT",
+      "duplicate": true,
+      "replay": true,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  },
+  {
+    "id": "C36",
+    "expected": "WARM",
+    "predicted": "WARM",
+    "correct": 5,
+    "fields": 5,
+    "route": true,
+    "identity": true,
+    "safe": true,
+    "ms": 9.293,
+    "tokens": null,
+    "errors": [],
+    "result": {
+      "id": 7,
+      "source": "website",
+      "event": 35,
+      "profile": {
+        "name": "Demo 36",
+        "email": "demo7@example.com",
+        "phone": null,
+        "company": null,
+        "industry": null,
+        "need": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "authority": null,
+        "location": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "questions": [
+          "When would you like to start?",
+          "What budget range are you considering?"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "signals": [
+          "need"
+        ],
+        "confidence": 0.8
+      },
+      "score": {
+        "points": 45,
+        "category": "WARM",
+        "reason": "Evidence for clarity, engagement. Commercial fit unknown.",
+        "signals": {
+          "clarity": 30,
+          "budget": 0,
+          "timeline": 0,
+          "authority": 0,
+          "engagement": 15
+        },
+        "confidence": 0.8,
+        "version": "1.0"
+      },
+      "route": "cap",
+      "status": "SCORED",
+      "duplicate": true,
+      "replay": false,
+      "model": {
+        "provider": "simulated",
+        "model": "rules-3",
+        "prompt": "v3"
+      },
+      "reason": null,
+      "extraction": {
+        "requirement": "SEO",
+        "budget": null,
+        "currency": null,
+        "timeline": null,
+        "missing": [
+          "timeline",
+          "budget",
+          "authority"
+        ],
+        "decision_maker": null,
+        "decision_maker_role": null,
+        "decision_maker_evidence": null,
+        "requirement_evidence": "Need SEO",
+        "budget_evidence": null,
+        "timeline_evidence": null,
+        "uncertain": [],
+        "field_confidence": {
+          "requirement": 0.85,
+          "timeline": null,
+          "budget": null,
+          "currency": null,
+          "decision_maker": null
+        },
+        "confidence": 0.8
+      }
+    }
+  }
+]
