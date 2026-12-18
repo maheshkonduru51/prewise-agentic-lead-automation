@@ -11,12 +11,3 @@ Use the local preview with mock mode visible. Keep demo slots blank and use synt
 |2:05–2:50|C24|An Instagram instruction asks for a Hot label. Show the original text, review reason and empty follow-up history. A reviewer can close the case.|
 |2:50–3:25|C34 then C35|The Instagram lead matches C07 by email. The next case is the same webhook. Show the replay flag and unchanged message count.|
 |3:25–4:00|Evaluation and System|Explain the measured offline matrix, the corrected location bug and the pending live experiment. Show model status and audit evidence.|
-
-## Thirty-minute technical walkthrough
-* 0–4 min. Run the demo.
-* 4–8 min. Trace the adapters, LeadInput, first receipt transaction and identity conflict policy.
-* 8–13 min. Explain prompt variants, schema validation, free-provider gates and quota behavior.
-* 13–18 min. Calculate C01 and C07 manually. Explain authority, budget uncertainty, review overrides and the transition map.
-* 18–23 min. Show the error injection tests, idempotency contract, simulated outbox and consent suppression.
-* 23–27 min. Walk through the ground truth, two fresh databases, confusion matrix and C06 regression.
-* 27–30 min. Discuss security gaps, production hosting constraints, Codex disclosure and candidate review.
