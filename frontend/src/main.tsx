@@ -946,8 +946,8 @@ function ReviewerPlay({ s, refresh }: Row) {
     </div>
     <div className="pair"><Panel title="Incoming enquiry">
       <div className="toolbar sourceTabs">{["all","website","instagram","crm"].map(v => <button key={v} disabled={busy} className={source===v ? "active":""} onClick={() => {setSource(v); select(s.incoming_queue.find((a: Row) => v==="all" || a.source===v)?.id); setResult(undefined);}}>{v==="all" ? "All Sources" : v==="crm" ? "CRM" : v[0].toUpperCase()+v.slice(1)}</button>)}</div>
-      <Table heads={["Enquiry","Source","Status",""]} rows={queue.map(a => [a.title,a.source,<Badge v={a.status}/>,<button disabled={busy} onClick={() => {select(a.id);setResult(undefined);error("");}}>Select</button>])}/>
-      {current && <><p>Selected · {current.title} · {current.source}</p><label>Message<textarea readOnly value={current.text}/></label>
+      <Table heads={["Ticket number","Source","Status",""]} rows={queue.map(a => [a.title,a.source,<Badge v={a.status}/>,<button disabled={busy} onClick={() => {select(a.id);setResult(undefined);error("");}}>Select {a.title}</button>])}/>
+      {current && <><p>Selected ticket · {current.title} · {current.source}</p><label>Message<textarea readOnly value={current.text}/></label>
       <button className="primary" disabled={busy} onClick={run}><Play/> {busy ? "Processing…" : "Run workflow"}</button></>}
     </Panel><Panel title="Execution trace">
       {err && <p role="alert">{err}</p>}

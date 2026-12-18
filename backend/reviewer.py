@@ -35,6 +35,14 @@ SAMPLES = {
     "optout": ("Opt-out", "Please do not contact me again. demo.hot@example.invalid"),
 }
 
+# Stable display identifiers keep expected classifications out of the intake UI.
+TICKET_NUMBERS = {
+    key: f"C{i:02}" for i, key in enumerate(
+        ("hot", "ig-browse", "crm-hot", "crm-review", "warm", "cold",
+         "ambiguous", "sensitive", "duplicate", "injection", "optout"), 1
+    )
+}
+
 
 def sample_source(key):
     return "instagram" if key.startswith("ig-") else "crm" if key.startswith("crm-") else "website"
@@ -112,7 +120,7 @@ def resume_session(request: Request):
 
 @router.get("/samples")
 def samples():
-    return [{"id": k, "title": title, "enquiry": body, "source": sample_source(k)} for k, (title, body) in SAMPLES.items()]
+    return [{"id": k, "title": TICKET_NUMBERS[k], "enquiry": SAMPLES[k][1], "source": sample_source(k)} for k in TICKET_NUMBERS]
 
 
 @router.post("/run")
@@ -292,9 +300,10 @@ def reviewer_state(request: Request):
                 name=(l.profile or {}).get("name"), contact=l.email or "Synthetic contact",
                 review={"reason": review.reason, "resolution": None} if review else {"reason": None, "resolution": "Not required"}))
         queue = []
-        for key, (title, body) in SAMPLES.items():
+        for key, ticket in TICKET_NUMBERS.items():
+            body = SAMPLES[key][1]
             event = next((e for e in events if (e.data or {}).get("event_id") == "reviewer-" + key), None)
-            queue.append(dict(id=key, title=title, source=sample_source(key), text=body,
+            queue.append(dict(id=key, title=ticket, source=sample_source(key), text=body,
                 received=event.created if event else created,
                 status="Pending" if not event else "Failed" if not event.result else
                     "In Review" if event.result.get("route") == "review" else "Processed",
