@@ -960,16 +960,24 @@ function ReviewerPlay({ s, refresh }: Row) {
     <div className="pair"><Panel title="Incoming enquiry">
       <div className="toolbar sourceTabs">{["all","website","instagram","crm"].map(v => <button key={v} disabled={busy} className={source===v ? "active":""} onClick={() => {setSource(v); select(s.incoming_queue.find((a: Row) => v==="all" || a.source===v)?.id); setResult(undefined);}}>{v==="all" ? "All Sources" : v==="crm" ? "CRM" : v[0].toUpperCase()+v.slice(1)}</button>)}</div>
       <button disabled={busy} onClick={() => setShowConnect(!showConnect)}>Connect Source</button>
-      {showConnect && <Panel title="Connect Source">
-        <p>Manage synthetic source simulators for this browser session. Real integrations require server configuration and verified inbound events.</p>
+      {showConnect && <div className="sourceSetupCard">
+        <h2>Connect Source</h2>
+        <p>Choose a source to view its connection requirements.</p>
         <label>Source<select value={connectSource} onChange={e => setConnectSource(e.target.value)}>
           <option value="website">Website</option><option value="instagram">Instagram</option><option value="crm">CRM</option>
         </select></label>
+        <h3>Live connection requirements</h3>
+        <ul>{({
+          website: ["Website form URL and allowed origin", "WEBSITE_INGEST_TOKEN for server authentication", "Configure the form to send consent and a unique event ID"],
+          instagram: ["Meta app ID and Instagram business account ID", "META_APP_SECRET and META_VERIFY_TOKEN", "Configure the Meta webhook callback and subscribe to messages"],
+          crm: ["CRM endpoint and field mapping", "CRM_INGEST_TOKEN for authenticated inbound requests", "Configure the CRM webhook to send a unique event ID"]
+        } as Record<string,string[]>)[connectSource].map(item => <li key={item}>{item}</li>)}</ul>
+        <p>Set credentials in the Vercel project’s server-side environment variables and redeploy. Never enter keys into the public demo. A verified inbound event confirms the live connection.</p>
+        <h3>Demo simulator</h3>
         <p role="status">{connectSource === "instagram" ? "Instagram" : connectSource.toUpperCase()} · {connections[connectSource] ? "Simulator connected" : "Simulator disconnected"}</p>
         <button className="primary" disabled={busy} onClick={toggleConnection}>{connections[connectSource] ? "Disconnect" : "Connect"} {connectSource === "instagram" ? "Instagram" : connectSource.toUpperCase()} simulator</button>
-        <p>For live Instagram intake, an authorized operator must configure Meta webhook credentials on the server.</p>
         <button onClick={() => setShowConnect(false)}>Close</button>
-      </Panel>}
+      </div>}
       <label>Status<select value={statusFilter} onChange={e => {setStatusFilter(e.target.value); setResult(undefined);}}>
         {["All statuses","Pending","Processed","In Review","Failed"].map(v => <option key={v}>{v}</option>)}
       </select></label>
