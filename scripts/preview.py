@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.api import app
-from backend.providers import enabled, health as provider_health
+from backend.providers import health as provider_health
 from backend.db import engine
 
 if not offline and not any(p["active"] for p in provider_health()):

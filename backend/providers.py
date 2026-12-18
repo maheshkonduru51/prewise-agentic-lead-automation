@@ -6,7 +6,6 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from backend.domain import BaseLLMProvider, Qualification
-from backend.progress import stage
 from backend.rules import evidence
 
 env = os.getenv
