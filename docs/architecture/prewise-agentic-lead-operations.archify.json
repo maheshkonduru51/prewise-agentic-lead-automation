@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Prewise Digital \u2014 Agentic Lead Operations Architecture",
+    "subtitle": "Live source intake, provider failover, Supabase persistence and human-controlled evaluation",
+    "output": "docs/architecture/prewise-agentic-lead-operations.html",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/maheshkonduru51/prewise-agentic-lead-automation.git",
+      "provider": "github",
+      "revision": "abd2bffa94496569b4ada88dfecc5b6a3d2eb81d"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "sources",
+      "type": "external",
+      "label": "Incoming sources",
+      "sublabel": "Website \u00b7 Instagram \u00b7 CRM",
+      "explanation": "Website and CRM use token-authenticated endpoints; Instagram webhooks verify the Meta signature. Simulated submissions share these workflow paths.",
+      "sources": [
+        {
+          "path": "backend/api.py",
+          "line": 86,
+          "end_line": 118,
+          "label": "Website + CRM intake"
+        },
+        {
+          "path": "backend/api.py",
+          "line": 143,
+          "end_line": 194,
+          "label": "Instagram webhook"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI intake",
+      "sublabel": "Validate \u00b7 authenticate",
+      "explanation": "Each route validates source-specific data and passes it into the common ingestion function.",
+      "sources": [
+        {
+          "path": "backend/api.py",
+          "line": 70,
+          "end_line": 118,
+          "label": "Health + intake"
+        },
+        {
+          "path": "backend/api.py",
+          "line": 143,
+          "end_line": 194,
+          "label": "Meta webhook"
+        }
+      ]
+    },
+    {
+      "id": "normalize",
+      "type": "backend",
+      "label": "Normalize and deduplicate",
+      "sublabel": "Canonical identity \u00b7 event key",
+      "explanation": "Normalize source events, bind source event keys, identify an existing lead, and preserve verified profile fields.",
+      "sources": [
+        {
+          "path": "backend/domain.py",
+          "line": 29,
+          "end_line": 77,
+          "label": "Source schemas"
+        },
+        {
+          "path": "backend/workflow.py",
+          "line": 465,
+          "end_line": 532,
+          "label": "Shared ingestion"
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "Safety and consent",
+      "sublabel": "Opt-out \u00b7 handover \u00b7 injection",
+      "explanation": "Safety rules gate the workflow; sensitive requests are sent to human review before any automated action.",
+      "sources": [
+        {
+          "path": "backend/rules.py",
+          "line": 10,
+          "end_line": 40,
+          "label": "Safety rules"
+        },
+        {
+          "path": "backend/workflow.py",
+          "line": 210,
+          "end_line": 270,
+          "label": "Workflow decision"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "backend",
+      "label": "Groq",
+      "sublabel": "Primary \u00b7 GPT OSS 20B",
+      "explanation": "The live provider manager selects Groq first and advances sequentially on eligible failures.",
+      "sources": [
+        {
+          "path": "backend/providers.py",
+          "line": 309,
+          "end_line": 350,
+          "label": "Qualification"
+        },
+        {
+          "path": "backend/providers.py",
+          "line": 416,
+          "end_line": 462,
+          "label": "Live clients"
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "type": "backend",
+      "label": "Score and route",
+      "sublabel": "Hot consult \u00b7 Warm follow-up \u00b7 Cold park",
+      "explanation": "Deterministic scoring and routing choose simulated consultation, follow-up, parking or human review.",
+      "sources": [
+        {
+          "path": "backend/rules.py",
+          "line": 41,
+          "end_line": 125,
+          "label": "Evidence + scoring"
+        },
+        {
+          "path": "backend/workflow.py",
+          "line": 300,
+          "end_line": 420,
+          "label": "Persisted decision"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Supabase PostgreSQL",
+      "sublabel": "Leads \u00b7 events \u00b7 reviews \u00b7 audit",
+      "explanation": "The normal LIVE runtime uses Supabase PostgreSQL for lead, event, qualification, follow-up, review, audit and evaluation records.",
+      "sources": [
+        {
+          "path": "backend/db.py",
+          "line": 48,
+          "end_line": 110,
+          "label": "Lead and event tables"
+        },
+        {
+          "path": "backend/workflow.py",
+          "line": 370,
+          "end_line": 460,
+          "label": "Persist result"
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "type": "frontend",
+      "label": "Operator console",
+      "sublabel": "Incoming Enquiries \u00b7 Leads \u00b7 Review",
+      "explanation": "Operators submit isolated demonstration cases, inspect evaluations, update lead review state, and inspect system connection status.",
+      "sources": [
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 586,
+          "end_line": 840,
+          "label": "Incoming Enquiries"
+        },
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 975,
+          "end_line": 1037,
+          "label": "Evaluation + review"
+        }
+      ]
+    },
+    {
+      "id": "outbox",
+      "type": "messagebus",
+      "label": "Simulated actions",
+      "sublabel": "Outbox \u00b7 consultation \u00b7 follow-up",
+      "explanation": "Routing can stage simulated communications or a consultation action; no real outbound adapter is configured in this demo.",
+      "sources": [
+        {
+          "path": "backend/workflow.py",
+          "line": 56,
+          "end_line": 91,
+          "label": "Suppression + dispatch"
+        },
+        {
+          "path": "backend/workflow.py",
+          "line": 405,
+          "end_line": 460,
+          "label": "Action persistence"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "external",
+      "label": "Human review",
+      "sublabel": "Operator decision and audit",
+      "explanation": "Sensitive or uncertain outcomes enter a review queue; operator transitions are persisted with activity history.",
+      "sources": [
+        {
+          "path": "backend/api.py",
+          "line": 453,
+          "end_line": 503,
+          "label": "Review actions"
+        },
+        {
+          "path": "backend/db.py",
+          "line": 68,
+          "end_line": 103,
+          "label": "Activity and review records"
+        }
+      ]
+    },
+    {
+      "id": "eval",
+      "type": "database",
+      "label": "Per-run evaluation",
+      "sublabel": "Raw extraction \u00b7 validated decision \u00b7 usage",
+      "explanation": "Each workflow execution stores its own sanitized evaluation record with provider, model, prompt, validation, score, route, latency and token metadata when returned.",
+      "sources": [
+        {
+          "path": "backend/workflow.py",
+          "line": 405,
+          "end_line": 460,
+          "label": "Evaluation record"
+        },
+        {
+          "path": "backend/api.py",
+          "line": 261,
+          "end_line": 405,
+          "label": "Evaluation state"
+        }
+      ]
+    },
+    {
+      "id": "gemini1",
+      "type": "cloud",
+      "label": "Gemini Profile 1",
+      "sublabel": "Eligible fallback",
+      "explanation": "An eligible independently configured Gemini profile is tried after the preceding provider fails.",
+      "sources": [
+        {
+          "path": "backend/providers.py",
+          "line": 416,
+          "end_line": 435,
+          "label": "Provider order"
+        }
+      ]
+    },
+    {
+      "id": "gemini2",
+      "type": "cloud",
+      "label": "Gemini Profile 2",
+      "sublabel": "Eligible fallback",
+      "explanation": "An eligible independently configured Gemini profile is tried after the preceding provider fails.",
+      "sources": [
+        {
+          "path": "backend/providers.py",
+          "line": 416,
+          "end_line": 435,
+          "label": "Provider order"
+        }
+      ]
+    },
+    {
+      "id": "gemini3",
+      "type": "cloud",
+      "label": "Gemini Profile 3",
+      "sublabel": "Eligible fallback",
+      "explanation": "An eligible independently configured Gemini profile is tried after the preceding provider fails.",
+      "sources": [
+        {
+          "path": "backend/providers.py",
+          "line": 416,
+          "end_line": 435,
+          "label": "Provider order"
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "backend",
+      "label": "Ollama local",
+      "sublabel": "Qwen3 4B \u00b7 final fallback",
+      "explanation": "The local Ollama provider is last in the configured live provider chain.",
+      "sources": [
+        {
+          "path": "backend/providers.py",
+          "line": 416,
+          "end_line": 435,
+          "label": "Provider order"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Prewise application boundary",
+      "wraps": [
+        "api",
+        "normalize",
+        "guard",
+        "provider",
+        "decision",
+        "db",
+        "operator",
+        "outbox",
+        "review",
+        "eval",
+        "gemini1",
+        "gemini2",
+        "gemini3",
+        "ollama"
+      ],
+      "pad": 45
+    }
+  ],
+  "connections": [
+    {
+      "from": "sources",
+      "to": "api",
+      "label": "source event"
+    },
+    {
+      "from": "api",
+      "to": "normalize",
+      "label": "validated payload"
+    },
+    {
+      "from": "normalize",
+      "to": "guard",
+      "label": "canonical lead"
+    },
+    {
+      "from": "guard",
+      "to": "provider",
+      "label": "safe to qualify"
+    },
+    {
+      "from": "decision",
+      "to": "db",
+      "label": "score \u00b7 route"
+    },
+    {
+      "from": "db",
+      "to": "operator",
+      "label": "lead + activity"
+    },
+    {
+      "from": "decision",
+      "to": "outbox",
+      "label": "simulated action"
+    },
+    {
+      "from": "guard",
+      "to": "review",
+      "label": "handover"
+    },
+    {
+      "from": "decision",
+      "to": "eval",
+      "label": "per-run result"
+    },
+    {
+      "from": "review",
+      "to": "db",
+      "label": "operator transition"
+    },
+    {
+      "from": "provider",
+      "to": "gemini1",
+      "label": "on failure",
+      "variant": "dashed"
+    },
+    {
+      "from": "gemini1",
+      "to": "gemini2",
+      "label": "on failure",
+      "variant": "dashed"
+    },
+    {
+      "from": "gemini2",
+      "to": "gemini3",
+      "label": "on failure",
+      "variant": "dashed"
+    },
+    {
+      "from": "gemini3",
+      "to": "ollama",
+      "label": "on failure",
+      "variant": "dashed"
+    },
+    {
+      "from": "provider",
+      "to": "decision",
+      "label": "validated facts"
+    },
+    {
+      "from": "gemini1",
+      "to": "decision",
+      "label": "validated facts"
+    },
+    {
+      "from": "gemini2",
+      "to": "decision",
+      "label": "validated facts"
+    },
+    {
+      "from": "gemini3",
+      "to": "decision",
+      "label": "validated facts"
+    },
+    {
+      "from": "ollama",
+      "to": "decision",
+      "label": "validated facts"
+    }
+  ]
+}

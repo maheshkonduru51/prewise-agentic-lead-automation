@@ -62,6 +62,63 @@ app.add_middleware(
 )
 
 
+# Operator setup stores nonsecret metadata privately. Credentials remain in the
+# server's private provider environment file and never appear in API responses.
+from backend.settings import private
+from dotenv import set_key
+
+_SETUP_FIELDS = {
+    "website": {"name", "domain", "form_name", "endpoint", "auth", "origins", "success_url"},
+    "instagram": {"app_id", "business_id", "page_id", "callback", "permissions"},
+    "crm": {"name", "base_url", "auth", "webhook_url", "record_mapping", "field_mapping"},
+}
+_SETUP_SECRETS = {
+    "website": {"token": "WEBSITE_INGEST_TOKEN"},
+    "instagram": {"app_secret": "META_APP_SECRET", "access_token": "META_ACCESS_TOKEN", "verify_token": "META_VERIFY_TOKEN"},
+    "crm": {"token": "CRM_INGEST_TOKEN"},
+}
+
+@app.get("/api/v1/source-setup/{source}")
+def get_source_setup(source: str):
+    if source not in _SETUP_FIELDS:
+        raise HTTPException(404, "Unknown source")
+    path = private.parent / "source-setup.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return {"fields": data.get(source, {}), "secrets_configured": {
+        key: bool(os.getenv(env)) for key, env in _SETUP_SECRETS[source].items()
+    }}
+
+@app.post("/api/v1/source-setup/{source}")
+def save_source_setup(source: str, data: dict):
+    if source not in _SETUP_FIELDS:
+        raise HTTPException(404, "Unknown source")
+    fields = data.get("fields", {})
+    secrets_input = data.get("secrets", {})
+    if not isinstance(fields, dict) or not isinstance(secrets_input, dict):
+        raise HTTPException(422, "Invalid setup")
+    if set(fields) - _SETUP_FIELDS[source] or set(secrets_input) - set(_SETUP_SECRETS[source]):
+        raise HTTPException(422, "Unknown setup field")
+    if any(not isinstance(v, str) or len(v) > 1000 or "\n" in v or "\r" in v for v in [*fields.values(), *secrets_input.values()]):
+        raise HTTPException(422, "Invalid setup value")
+    private.parent.mkdir(parents=True, exist_ok=True)
+    private.touch(exist_ok=True)
+    for key, value in secrets_input.items():
+        if value:
+            env = _SETUP_SECRETS[source][key]
+            set_key(str(private), env, value)
+            os.environ[env] = value
+    if source == "instagram" and fields.get("app_id"):
+        set_key(str(private), "META_APP_ID", fields["app_id"])
+        os.environ["META_APP_ID"] = fields["app_id"]
+    if source == "website" and fields.get("origins"):
+        set_key(str(private), "WEBSITE_ALLOWED_ORIGINS", fields["origins"])
+        os.environ["WEBSITE_ALLOWED_ORIGINS"] = fields["origins"]
+    path = private.parent / "source-setup.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    saved[source] = fields
+    path.write_text(json.dumps(saved, indent=2), encoding="utf-8")
+    return {"status": "Awaiting verification", "detail": "Configuration saved on the server. Verify with a real signed or authenticated inbound event."}
+
 @app.get("/api/v1/progress/{key}")
 async def progress(key: str):
     return states.get(key, {})
@@ -257,6 +314,24 @@ def fields(row, *names):
     return {k: getattr(row, k) for k in ("id", "created", *names)}
 
 
+def recording_queue_status(events):
+    queue = public_recording_queue()
+    for case in queue:
+        prefix = f"prewise-recording:{case['id']}:"
+        event = next((e for e in events if (e.raw or {}).get("simulation") and (e.data or {}).get("event_id", "").startswith(prefix)), None)
+        case["status"] = ("Pending" if not event else "Failed" if not event.result else
+                          "In Review" if event.result.get("route") == "review" else "Processed")
+        case["contact"] = ("•••@example.com" if case.get("email") else "••••")
+    return queue
+
+
+@app.get("/demo-readiness")
+def demo_readiness():
+    return {"status": "ready", "mode": os.getenv("LLM_MODE", "live"),
+            "database": health()["database_target"], "queue_count": len(public_recording_queue()),
+            "provider_order": ["groq", "gemini:1", "gemini:2", "gemini:3", "ollama"]}
+
+
 @app.get("/api/v1/state")
 def state():
     with Session() as s:
@@ -391,7 +466,7 @@ def state():
             errors=[fields(a, "event_id", "kind", "state") for a in rows(Error)],
             pending=[e.id for e in events if not e.result],
             messages=s.query(Outbox).filter_by(state="simulated").count(),
-            incoming_queue=public_recording_queue(),
+            incoming_queue=recording_queue_status(events),
             review_counts={
                 "open": sum(1 for item in review_by_lead.values() if not item.get("resolution")),
                 "resolved": sum(1 for item in review_by_lead.values() if item.get("resolution")),

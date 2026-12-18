@@ -561,16 +561,15 @@ def test_recording_queue_is_separate_and_records_each_run(client, store):
 
     state = client.get("/api/v1/state").json()
     assert "cases" not in state
-    assert [item["id"] for item in state["incoming_queue"]] == ["C01", "C02", "C03", "C04"]
+    assert [item["id"] for item in state["incoming_queue"]] == [f"C{i:02}" for i in range(1, 34)]
+    assert all(item["status"] == "Pending" for item in state["incoming_queue"])
     assert all(not any(key.startswith("expected_") for key in item) for item in state["incoming_queue"])
     benchmark = client.get("/api/v1/evaluation/benchmark").json()
     assert benchmark["case_count"] == 36
 
-    item = dict(state["incoming_queue"][0])
+    item = {k:v for k,v in state["incoming_queue"][0].items() if k in ("text","name","email","company","consent")}
     item.update(event_id="prewise-recording:C01:test-run", simulation=True)
     item["enquiry"] = item.pop("text")
-    item.pop("id")
-    item.pop("source")
     response = client.post("/api/v1/ingest/website-simulated", json=item)
     assert response.status_code == 200, response.text
     assert "recording_assessment" in response.json()
@@ -582,7 +581,7 @@ def test_recording_queue_is_separate_and_records_each_run(client, store):
     assert run["persistence"] == "Stored with lead event transaction"
 
     sensitive = next(case for case in state["incoming_queue"] if case["id"] == "C04")
-    sensitive_payload = {key: value for key, value in sensitive.items() if key not in ("id", "source")}
+    sensitive_payload = {key: value for key, value in sensitive.items() if key in ("text", "name", "email", "company", "consent", "crm_id")}
     sensitive_payload.update(event_id="prewise-recording:C04:test-run", simulation=True)
     sensitive_payload["enquiry"] = sensitive_payload.pop("text")
     human = client.post("/api/v1/ingest/crm-simulated", json=sensitive_payload).json()

@@ -10,7 +10,7 @@ Prewise helps sales operators decide which enquiries need a conversation, which 
 
 [Manual recording steps](docs/demo.md) · [Architecture guide](docs/architecture/brief.md)
 
-Open **Incoming Enquiries** and process one case at a time. The separate recording queue has four synthetic source events; the dropdown shows only ID and source. Expected labels stay server-side and are compared only after completion. Each run persists an operational evaluation record. The original labelled C01–C36 benchmark remains separate in Evaluation Centre.
+Open **Incoming Enquiries** and process one case at a time using All Sources or a source and status filter. Connect Source saves server-side setup and credentials. The queue contains 33 synthetic enquiries. The separate recording queue has 33 synthetic source events; the dropdown shows only ID and source. Expected labels stay server-side and are compared only after completion. Each run persists an operational evaluation record. The original labelled C01–C36 benchmark remains separate in Evaluation Centre.
 
 | Case | What the operator sees | Why |
 | --- | --- | --- |
@@ -23,9 +23,9 @@ Open **Incoming Enquiries** and process one case at a time. The separate recordi
 
 The React console sends synthetic Instagram-style DMs, website enquiries and CRM records to FastAPI. Real website and CRM intake endpoints are server-authenticated. Instagram webhook events require Meta verification and HMAC signature validation. SQLAlchemy stores receipts, profiles, decisions, audit, review and per-execution evaluation records in Supabase PostgreSQL in normal LIVE runtime; isolated tests use SQLite. Operators inspect review history and simulated outbox from the same console.
 
-![Prewise source intake, safety-first qualification, persistence, human review, simulated action and per-run evaluation](docs/architecture/prewise-lead-operations.png)
+![Prewise source intake, safety-first qualification, persistence, human review, simulated action and per-run evaluation](docs/architecture/prewise-agentic-lead-operations.png)
 
-[Open the interactive Archify diagram](docs/architecture/prewise-lead-operations.html) · [Editable Archify source](docs/architecture/prewise-lead-operations.archify.json) · [SVG export](docs/architecture/prewise-lead-operations.svg)
+[Open the interactive Archify diagram](docs/architecture/prewise-agentic-lead-operations.html) · [Editable Archify source](docs/architecture/prewise-agentic-lead-operations.archify.json) · [SVG export](docs/architecture/prewise-agentic-lead-operations.svg)
 
 ## Enquiry-to-decision workflow
 

@@ -583,6 +583,47 @@ function Detail({ refresh }: { refresh: () => void }) {
     </>
   );
 }
+function ConnectSource({ close, refresh }: Row) {
+  const [source, setSource] = useState("website");
+  const [fields, setFields] = useState<Row>({});
+  const [secrets, setSecrets] = useState<Row>({});
+  const [notice, setNotice] = useState("");
+  const definitions: Record<string, string[]> = {
+    website: ["name","domain","form_name","endpoint","auth","origins","success_url"],
+    instagram: ["app_id","business_id","page_id","callback","permissions"],
+    crm: ["name","base_url","auth","webhook_url","record_mapping","field_mapping"],
+  };
+  const secretFields: Record<string, string[]> = { website: ["token"], instagram: ["app_secret","access_token","verify_token"], crm: ["token"] };
+  useEffect(() => {
+    setFields({}); setSecrets({}); setNotice("");
+    api("source-setup/" + source).then((r) => setFields(r.fields || {})).catch((e) => setNotice(String(e)));
+  }, [source]);
+  async function save() {
+    try {
+      const r = await api("source-setup/" + source, { fields, secrets });
+      setSecrets({}); setNotice(r.status + " · " + r.detail); refresh();
+    } catch (e) { setNotice(String(e)); }
+  }
+  const endpoints: Record<string,string> = { website:"/api/v1/ingest/website", instagram:"/api/v1/integrations/instagram/webhook", crm:"/api/v1/ingest/crm" };
+  return <Panel title="Connect Source">
+    <p>Configure server-side intake. Credentials stay on the server. A verified inbound event establishes connection status.</p>
+    <select aria-label="Connection source" value={source} onChange={(e) => setSource(e.target.value)}>
+      <option value="website">Connect Website</option><option value="instagram">Connect Instagram</option><option value="crm">Connect CRM</option>
+    </select>
+    <p>Endpoint · {location.origin}{endpoints[source]}</p>
+    {definitions[source].map((key) => <label key={key}>{key.replaceAll("_"," ")}
+      <input value={fields[key] || ""} onChange={(e) => setFields({ ...fields, [key]: e.target.value })} />
+    </label>)}
+    {secretFields[source].map((key) => <label key={key}>{key.replaceAll("_"," ")} · server secret
+      <input type="password" autoComplete="new-password" value={secrets[key] || ""} onChange={(e) => setSecrets({ ...secrets, [key]: e.target.value })} />
+    </label>)}
+    <button className="primary" onClick={save}>Save configuration</button>
+    <button onClick={async () => { try { const r = await api("source-setup/" + source); setNotice("Saved configuration loaded · " + Object.values(r.secrets_configured).filter(Boolean).length + " server credentials configured. Verify using an authenticated inbound event."); } catch (e) { setNotice(String(e)); } }}>Check configuration</button>
+    <button onClick={close}>Close</button>
+    {notice && <p role="status">{notice}</p>}
+    <details><summary>Integration example</summary><pre>{JSON.stringify({event_id:"example-104",name:"Alex",email:"alex@example.com",enquiry:"Need SEO",consent:true},null,2)}</pre><p>Send server-side with the configured token header. Instagram requires Meta webhook verification and signature validation.</p></details>
+  </Panel>;
+}
 function PlayPage({ s, refresh }: Row) {
   const stages = [
     "Capture",
@@ -595,8 +636,10 @@ function PlayPage({ s, refresh }: Row) {
     "Act",
   ];
   const [progress, track] = useState<Row>({});
-  const [source, setSource] = useState("website");
-  const queue: Row[] = s.incoming_queue.filter((item: Row) => item.source === source);
+  const [source, setSource] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("All statuses");
+  const [connect, setConnect] = useState(false);
+  const queue: Row[] = s.incoming_queue.filter((item: Row) => (source === "all" || item.source === source) && (statusFilter === "All statuses" || item.status === statusFilter));
   const [c, choose] = useState(queue[0] || s.incoming_queue[0]),
     [busy, wait] = useState(false),
     [result, set] = useState<Row>(),
@@ -633,7 +676,7 @@ function PlayPage({ s, refresh }: Row) {
         "ingest/" + (c.source === "website" ? "website-simulated" : c.source + "-simulated"),
         c.source !== "instagram"
           ? { ...(c.source === "crm" ? { crm_id: c.crm_id || "sample-" + id } : {}), event_id: id, enquiry: c.text, email: c.email || null, name: c.name || null, company: c.company || null, consent: c.consent ?? null, simulation: true }
-          : { sender: c.sender || "demo", event_id: id, message: { text: c.text }, simulation: true },
+          : { sender: c.sender || "demo", email: c.email || null, event_id: id, message: { text: c.text }, simulation: true },
         trace,
       );
       set(r);
@@ -648,7 +691,7 @@ function PlayPage({ s, refresh }: Row) {
   const msg = c.text ?? c.raw.enquiry ?? c.raw.message.text;
   return (
     <>
-      <h1>Incoming enquiries</h1>
+      <h1>Incoming Enquiries</h1>
       <p>
         Synthetic data only ·{" "}
         {s.mode === "mock" ? "Simulated qualification" : "Live provider mode"} ·
@@ -713,31 +756,20 @@ function PlayPage({ s, refresh }: Row) {
         <Panel title="Incoming enquiry">
           <fieldset disabled={busy}>
             <div className="toolbar sourceTabs" aria-label="Enquiry source">
-              {["website", "instagram", "crm"].map((v, i) => (
-                <button className={source === v ? "active" : ""} key={v} onClick={() => {
-                  setSource(v);
-                  const next = (s.incoming_queue as Row[]).find((item) => item.source === v);
-                  if (next) choose(next);
-                  set(undefined); error("");
-                }}>{i === 2 ? <Database /> : i ? <MessageCircle /> : <Globe />}{i === 2 ? "CRM" : v[0].toUpperCase() + v.slice(1)}</button>
-              ))}
+              {["all","website","instagram","crm"].map((v) => <button className={source === v ? "active" : ""} key={v} onClick={() => setSource(v)}>
+                {v === "all" ? "All Sources" : v === "crm" ? "CRM" : v[0].toUpperCase() + v.slice(1)}
+              </button>)}
+              <button onClick={() => setConnect(!connect)}>Connect Source</button>
             </div>
-            <select
-              aria-label="Synthetic case"
-              value={c.id || ""}
-              onChange={(e) => {
-                const next = queue.find((a: Row) => a.id === e.target.value);
-                if (next) choose(next);
-                set(undefined);
-                error("");
-              }}
-            >
-              {queue.map((a: Row) => (
-                <option key={a.id} value={a.id}>
-                  {a.id} · {a.source[0].toUpperCase() + a.source.slice(1)}
-                </option>
-              ))}
+            {connect && <ConnectSource close={() => setConnect(false)} refresh={refresh} />}
+            <select aria-label="Status filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              {["All statuses","Pending","Processed","In Review","Failed","Resolved"].map(v => <option key={v}>{v}</option>)}
             </select>
+            <div className="inboxTable"><Table heads={["Enquiry","Source","Preview","Received","Status","Contact",""]} rows={queue.map((a: Row) => [
+              a.id, a.source, a.text, date(a.received), <Badge v={a.status} />, a.contact,
+              <button onClick={() => { choose(a); set(undefined); error(""); }}>Select {a.id}</button>
+            ])} /></div>
+            <p>Selected · {c.id || "Custom enquiry"} · {c.source}</p>
             {c.source === "crm" && (
               <label>
                 CRM record ID · simulator

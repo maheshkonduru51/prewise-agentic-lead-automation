@@ -51,6 +51,7 @@ class SimulatedWebsite(Website):
 
 
 class SimulatedInstagram(Instagram):
+    email: str | None = Field(None, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$", max_length=254)
     simulation: Literal[True] = True
 
 
@@ -69,7 +70,7 @@ def normalize(data):
             event_id=data.event_id,
             enquiry=data.message.text,
             name=None,
-            email=None,
+            email=getattr(data, "email", None),
             phone=None,
             company=None,
             consent=None,

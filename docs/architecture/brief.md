@@ -1,6 +1,6 @@
 # Architecture guide
 
-The [README](../../README.md) embeds the current Prewise operations architecture. Open [the interactive Archify HTML](prewise-lead-operations.html), [editable source](prewise-lead-operations.archify.json), [SVG](prewise-lead-operations.svg) or [PNG](prewise-lead-operations.png). The evidence is pinned to the source commit in the Archify metadata.
+The [README](../../README.md) embeds the current Prewise operations architecture. Open [the interactive Archify HTML](prewise-agentic-lead-operations.html), [editable source](prewise-agentic-lead-operations.archify.json), [SVG](prewise-agentic-lead-operations.svg) or [PNG](prewise-agentic-lead-operations.png). The evidence is pinned to the source commit in the Archify metadata.
 
 | Existing view | What to trace |
 | --- | --- |

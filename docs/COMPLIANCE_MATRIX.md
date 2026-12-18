@@ -50,4 +50,8 @@ This matrix compares the original candidate assignment and the invitation email 
 
 ## Final architecture artifact
 
-The repository-backed architecture overview is available as [interactive HTML](architecture/prewise-lead-operations.html), [PNG](architecture/prewise-lead-operations.png), [SVG](architecture/prewise-lead-operations.svg) and [editable Archify JSON](architecture/prewise-lead-operations.archify.json). Archify validation, delivery and automated browser checks passed; the dark desktop capture was visually inspected. Sources are pinned to revision `abd2bffa94496569b4ada88dfecc5b6a3d2eb81d`.
+The repository-backed architecture overview is available as [interactive HTML](architecture/prewise-agentic-lead-operations.html), [PNG](architecture/prewise-agentic-lead-operations.png), [SVG](architecture/prewise-agentic-lead-operations.svg) and [editable Archify JSON](architecture/prewise-agentic-lead-operations.archify.json). Archify validation, delivery and automated browser checks passed; the dark desktop capture was visually inspected. Sources are pinned to revision `abd2bffa94496569b4ada88dfecc5b6a3d2eb81d`.
+
+## Final intake update
+
+The [33-case queue](../backend/recording_cases.py) is separate from the 36-case benchmark. Source setup stores credentials on the server and waits for verified inbound traffic. Outbound integrations remain simulated. See the [final report](FINAL_COMPLETION_REPORT.md) for the reset scope.
